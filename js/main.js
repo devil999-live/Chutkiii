@@ -210,9 +210,9 @@ function initBirthdayLock() {
   overlay.innerHTML = `
     <div class="bday-lock-card">
       <div class="bday-lock-icon">🎁</div>
-      <h1 class="romantic-font bday-lock-title">Locked for Radhe</h1>
+      <h1 class="romantic-font bday-lock-title">Locked for Radha Jiii</h1>
       <p class="bday-lock-sub">
-        Madam G ka birthday surprise abhi sealed hai — 25 January 2027 ko theek 12:00 AM IST par khulega! ✨
+        Meri Radha jiii ka birthday surprise abhi Locked hai...!!!😌🤗✨
       </p>
       <div class="bday-timer-grid">
         <div class="bday-unit"><span class="bday-num" id="bd-days">00</span><span class="bday-label">Days</span></div>
