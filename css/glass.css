@@ -1,12 +1,18 @@
 /* =========================================================
-   CHUTKIII — Liquid Glass & Spatial UI v3 (Mobile-First PWA)
+   CHUTKIII — Liquid Glass & Spatial UI v4 (Mobile-First PWA)
    ========================================================= */
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 120deg;
+  inherits: false;
+}
+
 :root {
   --bg-deep: #060412;
   --glass-bg: rgba(255, 255, 255, 0.085);
   --glass-border: rgba(255, 255, 255, 0.22);
-  --glass-border-bright: rgba(255, 196, 228, 0.55);
-  --glass-highlight: rgba(255, 255, 255, 0.44);
+  --glass-border-bright: rgba(255, 196, 228, 0.62);
+  --glass-highlight: rgba(255, 255, 255, 0.48);
   --accent-pink: #ff7eb6;
   --accent-rose: #f43f5e;
   --accent-purple: #a78bfa;
@@ -55,7 +61,7 @@ body {
 body.page-ready { opacity: 1; }
 body.page-leaving { opacity: 0; }
 
-/* Upgrade #11: Frosted Scroll-Fade Vignettes (Top & Behind Dock) */
+/* Frosted Scroll-Fade Vignettes (Top & Behind Dock) */
 body::before,
 body::after {
   content: "";
@@ -68,24 +74,27 @@ body::after {
 
 body::before {
   top: 0;
-  height: calc(28px + var(--safe-top));
-  background: linear-gradient(to bottom, rgba(6, 4, 18, 0.85), transparent);
+  height: calc(30px + var(--safe-top));
+  background: linear-gradient(to bottom, rgba(6, 4, 18, 0.88), transparent);
 }
 
 body::after {
   bottom: 0;
-  height: calc(108px + var(--safe-bottom));
-  background: linear-gradient(to top, rgba(6, 4, 18, 0.94) 24%, rgba(6, 4, 18, 0.45) 68%, transparent);
+  height: calc(112px + var(--safe-bottom));
+  background: linear-gradient(to top, rgba(6, 4, 18, 0.95) 26%, rgba(6, 4, 18, 0.45) 70%, transparent);
 }
 
-body.gate-locked {
+body.gate-locked,
+body.bday-locked {
   overflow: hidden;
   height: 100dvh;
 }
 
 body.gate-locked main,
-body.gate-locked .spatial-dock {
-  filter: blur(18px) saturate(120%);
+body.gate-locked .spatial-dock,
+body.bday-locked main,
+body.bday-locked .spatial-dock {
+  filter: blur(22px) saturate(135%);
   pointer-events: none;
   user-select: none;
   transition: filter 0.65s ease;
@@ -105,29 +114,29 @@ button, a, [role="button"] {
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 126, 182, 0.35);
+  background: linear-gradient(180deg, rgba(255, 126, 182, 0.5), rgba(167, 139, 250, 0.5));
   border-radius: 999px;
 }
 
 /* =========================================================
-   UPGRADE #9: TOP GLOWING SCROLL-PROGRESS THREAD
+   TOP GLOWING SCROLL-PROGRESS THREAD
    ========================================================= */
 #scroll-progress-bar {
   position: fixed;
   top: 0;
   left: 0;
   width: 0%;
-  height: 2.5px;
+  height: 3px;
   z-index: 2900;
   background: linear-gradient(90deg, #ff7eb6, #a78bfa, #67e8f9, #fcd34d);
-  box-shadow: 0 0 12px rgba(255, 126, 182, 0.85);
+  box-shadow: 0 0 14px rgba(255, 126, 182, 0.9);
   border-radius: 0 99px 99px 0;
   pointer-events: none;
   transition: width 0.08s linear;
 }
 
 /* =========================================================
-   UPGRADE #3, #8 & #13: MORPHING LIQUID ORBS + MUSIC GLOW
+   MORPHING LIQUID ORBS, AURORA CAUSTICS & MUSIC GLOW
    ========================================================= */
 .liquid-bg {
   position: fixed;
@@ -136,29 +145,30 @@ button, a, [role="button"] {
   overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(circle at 18% 15%, #231354 0%, #0a061d 55%, #05030d 100%);
+    radial-gradient(circle at 18% 15%, #26145c 0%, #0b0620 55%, #05030d 100%);
   transition: filter 0.9s ease;
 }
 
-/* Subtle slow-moving aurora wash */
 .liquid-bg::after {
   content: "";
   position: absolute;
-  inset: -25%;
+  inset: -28%;
   background: conic-gradient(
-    from 120deg at 50% 50%,
-    rgba(236, 72, 153, 0.08),
-    rgba(139, 92, 246, 0.09),
-    rgba(103, 232, 249, 0.06),
-    rgba(252, 211, 77, 0.06),
-    rgba(236, 72, 153, 0.08)
+    from var(--angle),
+    rgba(236, 72, 153, 0.12),
+    rgba(139, 92, 246, 0.13),
+    rgba(103, 232, 249, 0.08),
+    rgba(252, 211, 77, 0.08),
+    rgba(236, 72, 153, 0.12)
   );
-  filter: blur(70px);
-  animation: auroraSpin 28s linear infinite;
+  filter: blur(78px);
+  animation: auroraDrift 24s linear infinite;
 }
 
-@keyframes auroraSpin {
-  to { transform: rotate(360deg); }
+@keyframes auroraDrift {
+  0%   { --angle: 0deg; transform: scale(1) rotate(0deg); }
+  50%  { --angle: 180deg; transform: scale(1.08) rotate(180deg); }
+  100% { --angle: 360deg; transform: scale(1) rotate(360deg); }
 }
 
 #starfield-canvas {
@@ -166,31 +176,31 @@ button, a, [role="button"] {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.78;
+  opacity: 0.82;
 }
 
 .orb {
   position: absolute;
   filter: blur(76px);
-  opacity: 0.52;
+  opacity: 0.54;
   will-change: transform, border-radius;
   transition: background 1.2s ease, opacity 0.8s ease, filter 0.8s ease;
   animation: orbMorphDrift 18s ease-in-out infinite alternate;
 }
 
 .orb-1 {
-  width: min(78vw, 400px);
-  height: min(78vw, 400px);
-  background: #ec4899;
+  width: min(78vw, 410px);
+  height: min(78vw, 410px);
+  background: radial-gradient(circle, #ff7eb6 0%, #db2777 70%);
   top: -110px;
   left: -95px;
   border-radius: 58% 42% 65% 35% / 44% 62% 38% 56%;
 }
 
 .orb-2 {
-  width: min(86vw, 450px);
-  height: min(86vw, 450px);
-  background: #7c3aed;
+  width: min(86vw, 460px);
+  height: min(86vw, 460px);
+  background: radial-gradient(circle, #a78bfa 0%, #6d28d9 72%);
   bottom: -120px;
   right: -100px;
   border-radius: 42% 58% 36% 64% / 58% 40% 60% 42%;
@@ -198,12 +208,12 @@ button, a, [role="button"] {
 }
 
 .orb-3 {
-  width: min(64vw, 310px);
-  height: min(64vw, 310px);
-  background: #f59e0b;
+  width: min(64vw, 320px);
+  height: min(64vw, 320px);
+  background: radial-gradient(circle, #fcd34d 0%, #d97706 72%);
   top: 42%;
   left: 52%;
-  opacity: 0.24;
+  opacity: 0.25;
   border-radius: 62% 38% 48% 52% / 48% 56% 44% 52%;
   animation-delay: -11s;
 }
@@ -214,48 +224,47 @@ button, a, [role="button"] {
     border-radius: 58% 42% 65% 35% / 44% 62% 38% 56%;
   }
   50% {
-    transform: translate3d(calc(var(--gx, 0px) + 28px), calc(var(--gy, 0px) - 24px), 0) scale(1.12);
+    transform: translate3d(calc(var(--gx, 0px) + 30px), calc(var(--gy, 0px) - 26px), 0) scale(1.13);
     border-radius: 38% 62% 45% 55% / 60% 38% 62% 40%;
   }
   100% {
-    transform: translate3d(calc(var(--gx, 0px) - 22px), calc(var(--gy, 0px) + 32px), 0) scale(0.95);
+    transform: translate3d(calc(var(--gx, 0px) - 24px), calc(var(--gy, 0px) + 32px), 0) scale(0.95);
     border-radius: 64% 36% 58% 42% / 46% 58% 42% 54%;
   }
 }
 
-/* Upgrade #13: Subtle Music-Active Ambient Glow */
 body.music-playing .orb-1,
 body.music-playing .orb-2 {
-  opacity: 0.64;
-  filter: blur(70px) saturate(135%);
+  opacity: 0.68;
+  filter: blur(68px) saturate(140%);
 }
 
 body.music-playing .orb-3 {
-  opacity: 0.34;
+  opacity: 0.36;
 }
 
 /* =========================================================
-   UPGRADE #1, #2 & #4: PRISMATIC LIQUID GLASS SURFACE
+   PRISMATIC LIQUID GLASS SURFACE + IRIDESCENT RIM
    ========================================================= */
 .glass-card {
   position: relative;
   background:
-    radial-gradient(120% 80% at 15% 0%, rgba(255, 255, 255, 0.14), transparent 55%),
-    linear-gradient(150deg, rgba(255, 255, 255, 0.115) 0%, rgba(255, 255, 255, 0.045) 100%);
-  backdrop-filter: blur(28px) saturate(195%);
-  -webkit-backdrop-filter: blur(28px) saturate(195%);
+    radial-gradient(125% 85% at 15% 0%, rgba(255, 255, 255, 0.16), transparent 56%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
+  backdrop-filter: blur(30px) saturate(205%);
+  -webkit-backdrop-filter: blur(30px) saturate(205%);
   border: 1px solid rgba(255, 255, 255, 0.2);
-  border-top-color: rgba(255, 255, 255, 0.42);
-  border-left-color: rgba(255, 224, 242, 0.3);
+  border-top-color: rgba(255, 255, 255, 0.48);
+  border-left-color: rgba(255, 224, 242, 0.34);
   border-radius: var(--radius-xl);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 24px rgba(255, 196, 228, 0.05),
-    0 20px 52px rgba(0, 0, 0, 0.42);
-  transition: transform 0.28s var(--spring-snappy),
-              box-shadow 0.32s ease,
-              border-color 0.32s ease;
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 0 28px rgba(255, 196, 228, 0.06),
+    0 22px 56px rgba(0, 0, 0, 0.45);
+  transition: transform 0.32s var(--spring-snappy),
+              box-shadow 0.35s ease,
+              border-color 0.35s ease;
   transform-style: preserve-3d;
   overflow: hidden;
 }
@@ -266,10 +275,11 @@ body.music-playing .orb-3 {
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    360px circle at var(--mx, 50%) var(--my, 20%),
-    rgba(255, 255, 255, 0.22),
-    rgba(255, 126, 182, 0.08) 32%,
-    transparent 58%
+    380px circle at var(--mx, 50%) var(--my, 20%),
+    rgba(255, 255, 255, 0.26),
+    rgba(255, 126, 182, 0.11) 30%,
+    rgba(103, 232, 249, 0.05) 48%,
+    transparent 62%
   );
   opacity: 0;
   transition: opacity 0.32s ease;
@@ -282,7 +292,7 @@ body.music-playing .orb-3 {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 0);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.075) 1px, transparent 0);
   background-size: 16px 16px;
   opacity: 0.22;
   pointer-events: none;
@@ -293,9 +303,9 @@ body.music-playing .orb-3 {
 .glass-card.touch-glow {
   border-color: var(--glass-border-bright);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.56),
-    inset 0 0 28px rgba(236, 72, 153, 0.09),
-    0 24px 62px rgba(236, 72, 153, 0.22);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.62),
+    inset 0 0 32px rgba(236, 72, 153, 0.12),
+    0 26px 66px rgba(236, 72, 153, 0.25);
 }
 
 .glass-card:hover::before,
@@ -309,7 +319,7 @@ body.music-playing .orb-3 {
 }
 
 /* =========================================================
-   UPGRADE #4 & #10: LIQUID SHIMMER BUTTONS + JELLY PHYSICS
+   LIQUID SHIMMER BUTTONS + JELLY PHYSICS
    ========================================================= */
 .glass-btn {
   position: relative;
@@ -321,20 +331,19 @@ body.music-playing .orb-3 {
   min-height: 46px;
   padding: 13px 24px;
   border-radius: 999px;
-  background: linear-gradient(135deg, rgba(236, 72, 153, 0.9), rgba(139, 92, 246, 0.9));
-  border: 1px solid rgba(255, 255, 255, 0.42);
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.92), rgba(139, 92, 246, 0.92));
+  border: 1px solid rgba(255, 255, 255, 0.45);
   color: #fff;
   font-weight: 600;
   font-size: 0.92rem;
   text-decoration: none;
   cursor: pointer;
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.52),
-    0 12px 30px rgba(236, 72, 153, 0.34);
-  transition: transform 0.32s var(--spring-jelly), box-shadow 0.28s ease;
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.56),
+    0 12px 32px rgba(236, 72, 153, 0.36);
+  transition: transform 0.34s var(--spring-jelly), box-shadow 0.28s ease;
 }
 
-/* Diagonal liquid gloss sweep */
 .glass-btn::after {
   content: "";
   position: absolute;
@@ -345,7 +354,7 @@ body.music-playing .orb-3 {
   background: linear-gradient(
     110deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.36) 50%,
+    rgba(255, 255, 255, 0.38) 50%,
     transparent 100%
   );
   transform: skewX(-20deg);
@@ -362,13 +371,11 @@ body.music-playing .orb-3 {
 .glass-btn:hover {
   transform: translateY(-2px) scale(1.03);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.62),
-    0 16px 38px rgba(236, 72, 153, 0.5);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.66),
+    0 18px 42px rgba(236, 72, 153, 0.52);
 }
 
-.glass-btn:active {
-  transform: scale(0.93, 0.96);
-}
+.glass-btn:active { transform: scale(0.93, 0.96); }
 
 .glass-btn-soft {
   position: relative;
@@ -381,8 +388,8 @@ body.music-playing .orb-3 {
   padding: 10px 18px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-top-color: rgba(255, 255, 255, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-top-color: rgba(255, 255, 255, 0.44);
   color: var(--text-main);
   font-weight: 500;
   font-size: 0.85rem;
@@ -390,22 +397,20 @@ body.music-playing .orb-3 {
   cursor: pointer;
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  transition: transform 0.3s var(--spring-jelly), background 0.22s ease, border-color 0.22s ease;
+  transition: transform 0.32s var(--spring-jelly), background 0.22s ease, border-color 0.22s ease;
 }
 
 .glass-btn-soft:hover {
   background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 196, 228, 0.48);
+  border-color: rgba(255, 196, 228, 0.52);
 }
 
-.glass-btn-soft:active {
-  transform: scale(0.93, 0.96);
-}
+.glass-btn-soft:active { transform: scale(0.93, 0.96); }
 
 .ripple-wave {
   position: absolute;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.48);
   transform: scale(0);
   animation: rippleExpand 0.65s ease-out forwards;
   pointer-events: none;
@@ -416,7 +421,7 @@ body.music-playing .orb-3 {
 }
 
 /* =========================================================
-   UPGRADE #5: SPRING-PHYSICS STATIONARY BOTTOM DOCK
+   SPRING-PHYSICS STATIONARY BOTTOM DOCK
    ========================================================= */
 .spatial-dock {
   position: fixed;
@@ -432,16 +437,16 @@ body.music-playing .orb-3 {
   border-radius: 999px;
   background: linear-gradient(
     180deg,
-    rgba(28, 17, 58, 0.82) 0%,
-    rgba(13, 8, 30, 0.86) 100%
+    rgba(30, 18, 62, 0.84) 0%,
+    rgba(13, 8, 30, 0.88) 100%
   );
-  backdrop-filter: blur(32px) saturate(210%);
-  -webkit-backdrop-filter: blur(32px) saturate(210%);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-top-color: rgba(255, 255, 255, 0.46);
+  backdrop-filter: blur(34px) saturate(215%);
+  -webkit-backdrop-filter: blur(34px) saturate(215%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-top-color: rgba(255, 255, 255, 0.5);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.38),
-    0 18px 46px rgba(0, 0, 0, 0.62);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.4),
+    0 20px 50px rgba(0, 0, 0, 0.66);
   width: min(94vw, 430px);
 }
 
@@ -459,45 +464,42 @@ body.music-playing .orb-3 {
   color: var(--text-muted);
   font-size: 0.67rem;
   font-weight: 500;
-  transition: transform 0.34s var(--spring-jelly), background 0.26s ease, color 0.24s ease;
+  transition: transform 0.36s var(--spring-jelly), background 0.26s ease, color 0.24s ease;
   white-space: nowrap;
   min-height: 50px;
 }
 
 .dock-item i {
   font-size: 1.04rem;
-  transition: transform 0.32s var(--spring-jelly);
+  transition: transform 0.34s var(--spring-jelly);
 }
 
 .dock-item:hover {
   color: #fff;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.11);
+  transform: translateY(-2px);
 }
 
-.dock-item:active {
-  transform: scale(0.88);
-}
+.dock-item:active { transform: scale(0.88); }
 
 .dock-item.active {
   color: #fff;
-  background: linear-gradient(135deg, rgba(236, 72, 153, 0.82), rgba(139, 92, 246, 0.82));
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.86), rgba(139, 92, 246, 0.86));
+  border: 1px solid rgba(255, 255, 255, 0.44);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.48),
-    0 6px 22px rgba(236, 72, 153, 0.46);
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    0 8px 24px rgba(236, 72, 153, 0.5);
 }
 
-.dock-item.active i {
-  transform: translateY(-1px) scale(1.1);
-}
+.dock-item.active i { transform: translateY(-1px) scale(1.12); }
 
 /* =========================================================
-   UPGRADE #12: ELASTIC GLASS ZOOM FOR MODALS & ENTRY GATE
+   ELASTIC GLASS ZOOM FOR MODALS & ENTRY GATE
    ========================================================= */
 .overlay-modal .glass-card,
 .secret-overlay .glass-card {
   transform: scale(0.91) translateY(16px);
-  transition: transform 0.42s var(--spring-jelly);
+  transition: transform 0.44s var(--spring-jelly);
 }
 
 .overlay-modal.open .glass-card,
@@ -517,12 +519,12 @@ body.music-playing .orb-3 {
   justify-content: center;
   padding: calc(20px + var(--safe-top)) 20px calc(20px + var(--safe-bottom));
   background:
-    radial-gradient(circle at 50% 42%, rgba(255, 126, 182, 0.28), rgba(139, 92, 246, 0.22) 48%, rgba(6, 4, 18, 0.92) 100%);
-  backdrop-filter: blur(28px) saturate(200%);
-  -webkit-backdrop-filter: blur(28px) saturate(200%);
+    radial-gradient(circle at 50% 42%, rgba(255, 126, 182, 0.32), rgba(139, 92, 246, 0.24) 48%, rgba(6, 4, 18, 0.93) 100%);
+  backdrop-filter: blur(30px) saturate(210%);
+  -webkit-backdrop-filter: blur(30px) saturate(210%);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.36s ease;
+  transition: opacity 0.38s ease;
   overflow: hidden;
 }
 
@@ -533,21 +535,21 @@ body.music-playing .orb-3 {
 
 .hug-stage {
   position: relative;
-  width: min(94vw, 430px);
-  padding: 40px 24px 30px;
-  border-radius: 34px;
+  width: min(94vw, 434px);
+  padding: 42px 24px 30px;
+  border-radius: 36px;
   text-align: center;
   background:
-    radial-gradient(125% 85% at 20% 0%, rgba(255, 255, 255, 0.22), transparent 60%),
-    linear-gradient(155deg, rgba(255, 255, 255, 0.16), rgba(139, 92, 246, 0.08) 60%, rgba(236, 72, 153, 0.12));
-  border: 1px solid rgba(255, 255, 255, 0.36);
-  border-top-color: rgba(255, 255, 255, 0.62);
+    radial-gradient(125% 85% at 20% 0%, rgba(255, 255, 255, 0.24), transparent 60%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.17), rgba(139, 92, 246, 0.09) 58%, rgba(236, 72, 153, 0.14));
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  border-top-color: rgba(255, 255, 255, 0.68);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.56),
-    inset 0 0 36px rgba(255, 196, 228, 0.12),
-    0 32px 84px rgba(236, 72, 153, 0.42);
-  transform: scale(0.9) translateY(20px);
-  transition: transform 0.48s var(--spring-jelly);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.6),
+    inset 0 0 40px rgba(255, 196, 228, 0.14),
+    0 34px 90px rgba(236, 72, 153, 0.48);
+  transform: scale(0.88) translateY(24px);
+  transition: transform 0.52s var(--spring-jelly);
   overflow: hidden;
 }
 
@@ -555,7 +557,6 @@ body.music-playing .orb-3 {
   transform: scale(1) translateY(0);
 }
 
-/* Gloss sheen sweeping across the hug card */
 .hug-stage::before {
   content: "";
   position: absolute;
@@ -563,12 +564,7 @@ body.music-playing .orb-3 {
   left: -85%;
   width: 55%;
   height: 180%;
-  background: linear-gradient(
-    112deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.28) 50%,
-    transparent 100%
-  );
+  background: linear-gradient(112deg, transparent, rgba(255, 255, 255, 0.32), transparent);
   transform: skewX(-20deg);
   pointer-events: none;
 }
@@ -578,21 +574,21 @@ body.music-playing .orb-3 {
 }
 
 @keyframes hugCardSweep {
-  0%, 12% { left: -85%; opacity: 0; }
+  0%, 10% { left: -85%; opacity: 0; }
   38%      { opacity: 1; }
-  75%      { left: 145%; opacity: 0; }
+  76%      { left: 145%; opacity: 0; }
   100%     { left: 145%; opacity: 0; }
 }
 
 .hug-aura {
   position: absolute;
-  width: 240px;
-  height: 240px;
+  width: 250px;
+  height: 250px;
   left: 50%;
   top: 42%;
   transform: translate(-50%, -50%) scale(0.4);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 126, 182, 0.6), rgba(167, 139, 250, 0.28) 55%, transparent 74%);
+  background: radial-gradient(circle, rgba(255, 126, 182, 0.66), rgba(167, 139, 250, 0.3) 56%, transparent 74%);
   filter: blur(22px);
   opacity: 0;
   pointer-events: none;
@@ -600,44 +596,39 @@ body.music-playing .orb-3 {
 
 .hug-halo-ring {
   position: absolute;
-  width: 156px;
-  height: 156px;
+  width: 158px;
+  height: 158px;
   left: 50%;
   top: 42%;
   transform: translate(-50%, -50%) scale(0.6);
   border-radius: 50%;
-  border: 1.5px solid rgba(255, 224, 242, 0.55);
-  box-shadow: 0 0 28px rgba(255, 126, 182, 0.45);
+  border: 1.5px solid rgba(255, 224, 242, 0.62);
+  box-shadow: 0 0 32px rgba(255, 126, 182, 0.55), inset 0 0 24px rgba(103, 232, 249, 0.22);
   opacity: 0;
   pointer-events: none;
 }
 
-.hug-overlay.active .hug-aura {
-  animation: hugAuraPulse 5s ease-in-out forwards;
-}
-
-.hug-overlay.active .hug-halo-ring {
-  animation: hugHaloExpand 5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
+.hug-overlay.active .hug-aura { animation: hugAuraPulse 5s ease-in-out forwards; }
+.hug-overlay.active .hug-halo-ring { animation: hugHaloExpand 5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
 @keyframes hugAuraPulse {
   0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
-  24%  { opacity: 0.95; transform: translate(-50%, -50%) scale(1.18); }
-  52%  { opacity: 1; transform: translate(-50%, -50%) scale(1.38); }
-  84%  { opacity: 0.68; transform: translate(-50%, -50%) scale(1.08); }
+  24%  { opacity: 0.98; transform: translate(-50%, -50%) scale(1.2); }
+  52%  { opacity: 1; transform: translate(-50%, -50%) scale(1.42); }
+  84%  { opacity: 0.7; transform: translate(-50%, -50%) scale(1.08); }
   100% { opacity: 0; transform: translate(-50%, -50%) scale(0.75); }
 }
 
 @keyframes hugHaloExpand {
   0%, 16% { opacity: 0; transform: translate(-50%, -50%) scale(0.65); }
-  38%       { opacity: 0.9; transform: translate(-50%, -50%) scale(1.16); }
-  74%       { opacity: 0.35; transform: translate(-50%, -50%) scale(1.55); }
-  100%      { opacity: 0; transform: translate(-50%, -50%) scale(1.75); }
+  38%       { opacity: 0.95; transform: translate(-50%, -50%) scale(1.18); }
+  74%       { opacity: 0.35; transform: translate(-50%, -50%) scale(1.6); }
+  100%      { opacity: 0; transform: translate(-50%, -50%) scale(1.82); }
 }
 
 .hug-pair {
   position: relative;
-  height: 142px;
+  height: 146px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -646,27 +637,22 @@ body.music-playing .orb-3 {
 
 .hug-person {
   position: absolute;
-  font-size: clamp(3.5rem, 14.5vw, 4.75rem);
+  font-size: clamp(3.55rem, 14.5vw, 4.8rem);
   line-height: 1;
-  filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.4));
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.42));
   will-change: transform, left, right;
 }
 
-.hug-person.left  { left: 4%;  transform: translateX(-32px) scale(0.92); }
-.hug-person.right { right: 4%; transform: translateX(32px) scale(0.92) scaleX(-1); }
+.hug-person.left  { left: 3%;  transform: translateX(-32px) scale(0.92); }
+.hug-person.right { right: 3%; transform: translateX(32px) scale(0.92) scaleX(-1); }
 
-.hug-overlay.active .hug-person.left {
-  animation: hugSlideLeft 5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.hug-overlay.active .hug-person.right {
-  animation: hugSlideRight 5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
+.hug-overlay.active .hug-person.left { animation: hugSlideLeft 5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.hug-overlay.active .hug-person.right { animation: hugSlideRight 5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
 @keyframes hugSlideLeft {
   0%   { left: 3%;  transform: translateX(-32px) rotate(-7deg) scale(0.92); }
   22%  { left: 26%; transform: translateX(0) rotate(7deg) scale(1.08); }
-  40%  { left: 29%; transform: translateX(5px) rotate(10deg) scale(1.14); }
+  40%  { left: 29%; transform: translateX(5px) rotate(10deg) scale(1.15); }
   58%  { left: 28%; transform: translateX(1px) rotate(6deg) scale(1.09); }
   78%  { left: 25%; transform: translateX(-3px) rotate(3deg) scale(1.03); }
   100% { left: 3%;  transform: translateX(-22px) rotate(-4deg) scale(0.95); }
@@ -675,7 +661,7 @@ body.music-playing .orb-3 {
 @keyframes hugSlideRight {
   0%   { right: 3%;  transform: translateX(32px) scaleX(-1) rotate(-7deg) scale(0.92); }
   22%  { right: 26%; transform: translateX(0) scaleX(-1) rotate(7deg) scale(1.08); }
-  40%  { right: 29%; transform: translateX(-5px) scaleX(-1) rotate(10deg) scale(1.14); }
+  40%  { right: 29%; transform: translateX(-5px) scaleX(-1) rotate(10deg) scale(1.15); }
   58%  { right: 28%; transform: translateX(-1px) scaleX(-1) rotate(6deg) scale(1.09); }
   78%  { right: 25%; transform: translateX(3px) scaleX(-1) rotate(3deg) scale(1.03); }
   100% { right: 3%;  transform: translateX(22px) scaleX(-1) rotate(-4deg) scale(0.95); }
@@ -686,21 +672,19 @@ body.music-playing .orb-3 {
   top: 6px;
   left: 50%;
   transform: translate(-50%, 16px) scale(0.3);
-  font-size: 2.15rem;
+  font-size: 2.2rem;
   opacity: 0;
-  filter: drop-shadow(0 6px 18px rgba(255, 126, 182, 0.85));
+  filter: drop-shadow(0 6px 20px rgba(255, 126, 182, 0.9));
   pointer-events: none;
 }
 
-.hug-overlay.active .hug-heart-burst {
-  animation: hugHeartPop 5s ease-in-out forwards;
-}
+.hug-overlay.active .hug-heart-burst { animation: hugHeartPop 5s ease-in-out forwards; }
 
 @keyframes hugHeartPop {
   0%, 18% { opacity: 0; transform: translate(-50%, 18px) scale(0.3); }
-  36%       { opacity: 1; transform: translate(-50%, -14px) scale(1.3); }
-  66%       { opacity: 1; transform: translate(-50%, -28px) scale(1.12); }
-  90%, 100% { opacity: 0; transform: translate(-50%, -46px) scale(0.75); }
+  36%       { opacity: 1; transform: translate(-50%, -14px) scale(1.32); }
+  66%       { opacity: 1; transform: translate(-50%, -28px) scale(1.14); }
+  90%, 100% { opacity: 0; transform: translate(-50%, -48px) scale(0.75); }
 }
 
 .hug-spark {
@@ -710,28 +694,26 @@ body.music-playing .orb-3 {
   pointer-events: none;
 }
 
-.hug-spark.s1 { left: 16%; top: 24%; }
-.hug-spark.s2 { right: 16%; top: 22%; }
-.hug-spark.s3 { left: 22%; bottom: 10%; }
-.hug-spark.s4 { right: 22%; bottom: 10%; }
+.hug-spark.s1 { left: 16%; top: 22%; }
+.hug-spark.s2 { right: 16%; top: 20%; }
+.hug-spark.s3 { left: 22%; bottom: 8%; }
+.hug-spark.s4 { right: 22%; bottom: 8%; }
 
-.hug-overlay.active .hug-spark {
-  animation: hugSparkFloat 5s ease-in-out forwards;
-}
+.hug-overlay.active .hug-spark { animation: hugSparkFloat 5s ease-in-out forwards; }
 
 @keyframes hugSparkFloat {
   0%, 20% { opacity: 0; transform: translateY(10px) scale(0.4); }
-  45%       { opacity: 0.95; transform: translateY(-14px) scale(1.15); }
-  82%       { opacity: 0.5; transform: translateY(-28px) scale(0.85); }
-  100%      { opacity: 0; transform: translateY(-38px) scale(0.4); }
+  45%       { opacity: 0.96; transform: translateY(-14px) scale(1.16); }
+  82%       { opacity: 0.52; transform: translateY(-28px) scale(0.85); }
+  100%      { opacity: 0; transform: translateY(-40px) scale(0.4); }
 }
 
 .hug-title {
-  font-size: clamp(2.1rem, 7.8vw, 2.85rem);
+  font-size: clamp(2.15rem, 7.8vw, 2.9rem);
   color: #fbcfe8;
   line-height: 1.12;
   margin-bottom: 6px;
-  text-shadow: 0 6px 24px rgba(236, 72, 153, 0.45);
+  text-shadow: 0 6px 26px rgba(236, 72, 153, 0.5);
 }
 
 .hug-subtitle {
@@ -754,12 +736,10 @@ body.music-playing .orb-3 {
   height: 100%;
   transform-origin: left center;
   background: linear-gradient(90deg, #ff7eb6, #a78bfa, #67e8f9, #fcd34d);
-  box-shadow: 0 0 12px rgba(255, 126, 182, 0.8);
+  box-shadow: 0 0 12px rgba(255, 126, 182, 0.85);
 }
 
-.hug-overlay.active .hug-timer-fill {
-  animation: hugCountdown 5s linear forwards;
-}
+.hug-overlay.active .hug-timer-fill { animation: hugCountdown 5s linear forwards; }
 
 @keyframes hugCountdown {
   from { transform: scaleX(1); }
@@ -770,6 +750,158 @@ body.music-playing .orb-3 {
   margin-top: 12px;
   font-size: 0.74rem;
   color: var(--text-soft);
+}
+
+/* =========================================================
+   BIRTHDAY COUNTDOWN LOCK (25 Jan 2027, 12:00 AM IST)
+   ========================================================= */
+.bday-lock-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(20px + var(--safe-top)) 18px calc(20px + var(--safe-bottom));
+  background:
+    radial-gradient(circle at 50% 38%, rgba(236, 72, 153, 0.3), rgba(124, 58, 237, 0.24) 52%, rgba(6, 4, 18, 0.94) 100%);
+  backdrop-filter: blur(32px) saturate(215%);
+  -webkit-backdrop-filter: blur(32px) saturate(215%);
+  opacity: 1;
+  transition: opacity 0.7s ease, transform 0.7s var(--spring-snappy);
+}
+
+.bday-lock-overlay.unlocking {
+  opacity: 0;
+  transform: scale(1.06);
+  pointer-events: none;
+}
+
+.bday-lock-card {
+  position: relative;
+  width: min(94vw, 440px);
+  padding: 36px 22px 28px;
+  border-radius: 34px;
+  text-align: center;
+  background:
+    radial-gradient(120% 80% at 15% 0%, rgba(255, 255, 255, 0.23), transparent 58%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.17), rgba(139, 92, 246, 0.1) 60%, rgba(236, 72, 153, 0.13));
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  border-top-color: rgba(255, 255, 255, 0.65);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.58),
+    inset 0 0 38px rgba(255, 196, 228, 0.14),
+    0 34px 88px rgba(236, 72, 153, 0.45);
+  overflow: hidden;
+  animation: bdayCardFloat 5.5s ease-in-out infinite;
+}
+
+@keyframes bdayCardFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.bday-lock-card::before {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -85%;
+  width: 55%;
+  height: 180%;
+  background: linear-gradient(112deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transform: skewX(-20deg);
+  animation: glossSweep 5.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.bday-lock-icon {
+  position: relative;
+  width: 74px;
+  height: 74px;
+  margin: 0 auto 14px;
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.1rem;
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.44), rgba(139, 92, 246, 0.44));
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  box-shadow: 0 14px 36px rgba(236, 72, 153, 0.4);
+}
+
+.bday-lock-icon::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 28px;
+  border: 1.5px solid rgba(255, 196, 228, 0.42);
+  animation: haloPulse 2.6s ease-in-out infinite;
+}
+
+@keyframes haloPulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.38; }
+  50% { transform: scale(1.08); opacity: 0.9; }
+}
+
+.bday-lock-title {
+  font-size: clamp(2.15rem, 8vw, 2.9rem);
+  color: #fbcfe8;
+  line-height: 1.12;
+  text-shadow: 0 6px 26px rgba(236, 72, 153, 0.48);
+}
+
+.bday-lock-sub {
+  margin: 8px auto 20px;
+  max-width: 340px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.bday-timer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.bday-unit {
+  padding: 12px 6px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-top-color: rgba(255, 255, 255, 0.44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.bday-num {
+  display: block;
+  font-size: clamp(1.35rem, 5.5vw, 1.75rem);
+  font-weight: 700;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.bday-label {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-gold);
+}
+
+.bday-lock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 0.74rem;
+  color: #fce7f3;
 }
 
 /* =========================================================
@@ -786,13 +918,13 @@ body.music-playing .orb-3 {
   gap: 10px;
   padding: 8px 10px 8px 16px;
   border-radius: 999px;
-  background: rgba(20, 12, 46, 0.88);
+  background: rgba(20, 12, 46, 0.9);
   backdrop-filter: blur(26px) saturate(200%);
   -webkit-backdrop-filter: blur(26px) saturate(200%);
-  border: 1px solid rgba(255, 196, 228, 0.42);
+  border: 1px solid rgba(255, 196, 228, 0.45);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 14px 36px rgba(0, 0, 0, 0.52);
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 14px 36px rgba(0, 0, 0, 0.54);
   color: #fff;
   font-size: 0.8rem;
   font-weight: 500;
@@ -834,7 +966,7 @@ body.music-playing .orb-3 {
 }
 
 /* =========================================================
-   UPGRADE #7: STAGGERED CASCADE REVEAL, TOAST & STARDUST
+   STAGGERED CASCADE REVEAL, TOAST & STARDUST
    ========================================================= */
 .reveal {
   opacity: 0;
@@ -867,14 +999,14 @@ body.music-playing .orb-3 {
   z-index: 3500;
   padding: 11px 20px;
   border-radius: 999px;
-  background: rgba(22, 14, 48, 0.9);
+  background: rgba(22, 14, 48, 0.92);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(255, 196, 228, 0.42);
+  border: 1px solid rgba(255, 196, 228, 0.45);
   color: #fff;
   font-size: 0.83rem;
   font-weight: 500;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.32s ease, transform 0.35s var(--spring-jelly);
@@ -897,6 +1029,9 @@ body.music-playing .orb-3 {
   .orb,
   .liquid-bg::after,
   .glass-btn::after,
+  .bday-lock-card,
+  .bday-lock-card::before,
+  .bday-lock-icon::after,
   .hug-overlay.active .hug-stage::before,
   .hug-overlay.active .hug-aura,
   .hug-overlay.active .hug-halo-ring,
