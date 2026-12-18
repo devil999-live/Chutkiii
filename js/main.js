@@ -1,6 +1,9 @@
 /* =========================================================
-   CHUTKIII — Spatial UI v3, Auto-Music, Starfield, Hug & PWA
+   CHUTKIII — Spatial UI v4, Auto-Music, Starfield, Hug & PWA
    ========================================================= */
+
+// 0. Birthday Countdown Lock Config (Unlocks 25 Jan 2027, 12:00 AM IST)
+const BIRTHDAY_UNLOCK_AT = new Date("2027-01-25T00:00:00+05:30").getTime();
 
 // 1. Global Background Music Controller (with Pause/Resume for Open Surprise + Ambient Glow)
 window.BgMusic = (function () {
@@ -73,11 +76,13 @@ window.BgMusic = (function () {
     syncGlow();
   }
 
-  window.addEventListener("beforeunload", () => {
+  const persistTime = () => {
     if (audio && !audio.paused) {
       sessionStorage.setItem("chutkiii_bgm_time", String(audio.currentTime));
     }
-  });
+  };
+  window.addEventListener("beforeunload", persistTime);
+  window.addEventListener("pagehide", persistTime);
 
   return { start, isPlaying, pauseForMedia, resume, stopCompletely };
 })();
@@ -172,7 +177,8 @@ window.triggerQuickHug = function (message = "Biggest warm comfort hug for you, 
   const cx = window.innerWidth / 2;
   const cy = window.innerHeight / 2;
   window.spawnEmojiBurst(cx, cy, ["🫂", "💖", "🤍", "✨"], 18);
-  setTimeout(() => {
+  clearTimeout(window.__hugBurstTimer);
+  window.__hugBurstTimer = setTimeout(() => {
     if (overlay.classList.contains("active")) {
       window.spawnEmojiBurst(cx, cy - 30, ["💖", "🌸", "✨"], 10);
     }
@@ -184,15 +190,82 @@ window.triggerQuickHug = function (message = "Biggest warm comfort hug for you, 
 
 window.closeQuickHug = function () {
   clearTimeout(window.__hugTimer);
+  clearTimeout(window.__hugBurstTimer);
   const overlay = document.getElementById("quick-hug-overlay");
   if (overlay) overlay.classList.remove("active");
 };
+
+// 5. Birthday Countdown Lock Controller
+function initBirthdayLock() {
+  const isPreview = new URLSearchParams(window.location.search).has("preview");
+  if (isPreview || Date.now() >= BIRTHDAY_UNLOCK_AT) return;
+
+  document.body.classList.add("bday-locked");
+
+  const overlay = document.createElement("div");
+  overlay.id = "bday-lock-overlay";
+  overlay.className = "bday-lock-overlay";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.innerHTML = `
+    <div class="bday-lock-card">
+      <div class="bday-lock-icon">🎁</div>
+      <h1 class="romantic-font bday-lock-title">Locked for Radhe</h1>
+      <p class="bday-lock-sub">
+        Madam G ka birthday surprise abhi sealed hai — 25 January 2027 ko theek 12:00 AM IST par khulega! ✨
+      </p>
+      <div class="bday-timer-grid">
+        <div class="bday-unit"><span class="bday-num" id="bd-days">00</span><span class="bday-label">Days</span></div>
+        <div class="bday-unit"><span class="bday-num" id="bd-hours">00</span><span class="bday-label">Hours</span></div>
+        <div class="bday-unit"><span class="bday-num" id="bd-mins">00</span><span class="bday-label">Mins</span></div>
+        <div class="bday-unit"><span class="bday-num" id="bd-secs">00</span><span class="bday-label">Secs</span></div>
+      </div>
+      <div class="bday-lock-pill">
+        <i class="fa-solid fa-lock" style="color:var(--accent-pink)"></i>
+        Unlocks • 25 Jan 2027, 12:00 AM IST
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  const daysEl = document.getElementById("bd-days");
+  const hoursEl = document.getElementById("bd-hours");
+  const minsEl = document.getElementById("bd-mins");
+  const secsEl = document.getElementById("bd-secs");
+  const pad = (n) => String(Math.max(0, n)).padStart(2, "0");
+
+  let timerId = null;
+  function tick() {
+    const diff = BIRTHDAY_UNLOCK_AT - Date.now();
+    if (diff <= 0) {
+      clearInterval(timerId);
+      overlay.classList.add("unlocking");
+      document.body.classList.remove("bday-locked");
+      window.spawnEmojiBurst(window.innerWidth / 2, window.innerHeight / 2, ["🎂", "🎉", "💖", "✨", "🦚"], 28);
+      window.showToast("Happy Birthday, Radhe! 🎂💖", 4200);
+      setTimeout(() => overlay.remove(), 760);
+      return;
+    }
+
+    const totalSec = Math.floor(diff / 1000);
+    daysEl.textContent = pad(Math.floor(totalSec / 86400));
+    hoursEl.textContent = pad(Math.floor((totalSec % 86400) / 3600));
+    minsEl.textContent = pad(Math.floor((totalSec % 3600) / 60));
+    secsEl.textContent = pad(totalSec % 60);
+  }
+
+  tick();
+  timerId = setInterval(tick, 1000);
+}
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") window.closeQuickHug();
 });
 
 document.addEventListener("DOMContentLoaded", () => {
+  // Birthday lock runs first so locked views never flash unblurred
+  initBirthdayLock();
+
   // Fade page in smoothly
   requestAnimationFrame(() => document.body.classList.add("page-ready"));
 
@@ -201,7 +274,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.BgMusic.start();
   }
 
-  // Upgrade #9: Top Glowing Scroll-Progress Thread (rAF throttled)
+  // Top Glowing Scroll-Progress Thread (rAF throttled)
   const progressBar = document.createElement("div");
   progressBar.id = "scroll-progress-bar";
   document.body.prepend(progressBar);
@@ -229,21 +302,23 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Smooth cross-page navigation
+  // Smooth cross-page navigation (preserves ?preview=1 if active)
+  const isPreviewMode = new URLSearchParams(window.location.search).has("preview");
   document.querySelectorAll('a[href$=".html"]').forEach((link) => {
     link.addEventListener("click", (e) => {
       const target = link.getAttribute("href");
       if (!target || target === current || target.startsWith("http")) return;
       e.preventDefault();
+      const nextUrl = isPreviewMode ? `${target}?preview=1` : target;
       document.body.classList.remove("page-ready");
       document.body.classList.add("page-leaving");
-      setTimeout(() => { window.location.href = target; }, 220);
+      setTimeout(() => { window.location.href = nextUrl; }, 220);
     });
   });
 
   // Auto-bind any "Need a Quick Hug" trigger
   document.addEventListener("click", (e) => {
-    if (e.target.closest("#quick-hug-overlay")) return;
+    if (e.target.closest("#quick-hug-overlay, #bday-lock-overlay")) return;
     const trigger = e.target.closest("button, a, [role='button'], .glass-card");
     if (!trigger) return;
     const label = (trigger.dataset.hugTrigger || trigger.textContent || "").toLowerCase();
@@ -268,7 +343,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Upgrade #6: Desktop 3D Tilt + Smartphone Touch Specular Sheen
+  // Desktop 3D Tilt + Smartphone Touch Specular Sheen
   const isTouch = window.matchMedia("(pointer: coarse)").matches;
   document.querySelectorAll(".glass-card").forEach((card) => {
     if (!isTouch && card.hasAttribute("data-tilt")) {
@@ -300,7 +375,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Upgrade #6: Mobile Gyroscope Parallax for Background Liquid Orbs
+  // Mobile Gyroscope Parallax for Background Liquid Orbs
   if (isTouch && window.DeviceOrientationEvent) {
     window.addEventListener("deviceorientation", (e) => {
       if (e.gamma === null || e.beta === null) return;
@@ -311,7 +386,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }, { passive: true });
   }
 
-  // Upgrade #7: Staggered Spatial Cascade Reveal
+  // Staggered Spatial Cascade Reveal
   const observer = new IntersectionObserver(
     (entries) => {
       let delay = 0;
@@ -356,7 +431,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.touches[0]) spawnStar(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: true });
 
-  // Upgrade #8: Starfield + Bokeh Dust + Occasional Shooting Stars
+  // Starfield + Bokeh Dust + Occasional Shooting Stars
   initStarfield();
 
   // PWA Service Worker + Chrome Install Banner
@@ -364,7 +439,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /* =========================================================
-   UPGRADE #8: STARFIELD, BOKEH DUST & SHOOTING STARS
+   STARFIELD, BOKEH DUST & SHOOTING STARS
    ========================================================= */
 function initStarfield() {
   let canvas = document.getElementById("starfield-canvas");
@@ -416,7 +491,6 @@ function initStarfield() {
   function draw() {
     ctx.clearRect(0, 0, w, h);
 
-    // Soft Bokeh Dust
     for (const b of bokeh) {
       b.y += b.vy;
       if (b.y < -b.r) { b.y = h + b.r; b.x = Math.random() * w; }
@@ -429,7 +503,6 @@ function initStarfield() {
       ctx.fill();
     }
 
-    // Twinkling Stars
     for (const s of stars) {
       s.a += s.da;
       if (s.a <= 0.15 || s.a >= 0.95) s.da *= -1;
@@ -441,7 +514,6 @@ function initStarfield() {
       ctx.fill();
     }
 
-    // Occasional Shooting Star
     if (Math.random() < 0.003 && shooters.length < 2) spawnShooter();
     for (let i = shooters.length - 1; i >= 0; i--) {
       const sh = shooters[i];
