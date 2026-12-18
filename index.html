@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>🧿 Chutkiii 🦚 — Home</title>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/glass.css" />
+  <style>
+    /* =========================================================
+       FULL-SCREEN BLURRED ENTRY GATE (Starts Music on Enter)
+       ========================================================= */
+    .entry-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(6, 4, 18, 0.58);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+
+    .entry-gate.hidden-gate {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 360px;
+      padding: 36px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .gate-seal {
+      width: 94px;
+      height: 94px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #e11d48, #9333ea);
+      border: 3px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.65);
+      animation: sealPulse 2.2s infinite;
+      cursor: pointer;
+      font-size: 2.1rem;
+      color: #fff;
+      transition: transform 0.25s ease;
+    }
+
+    .gate-seal:active { transform: scale(0.92); }
+
+    @keyframes sealPulse {
+      0% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.65); }
+      70% { box-shadow: 0 0 0 20px rgba(236, 72, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0); }
+    }
+
+    .gate-card h2 {
+      font-size: 2.4rem;
+      color: var(--accent-pink);
+      line-height: 1.1;
+    }
+
+    .gate-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* =========================================================
+       MAIN SCROLLABLE HOME CONTENT
+       ========================================================= */
+    .home-wrap {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 24px 16px 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .hero-card {
+      padding: 34px 22px 28px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .seal-ring {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #e11d48, #9333ea);
+      border: 3px solid rgba(255, 255, 255, 0.4);
+      box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.55);
+      animation: sealPulse 2.4s infinite;
+      cursor: pointer;
+      user-select: none;
+      font-size: 2.2rem;
+      transition: transform 0.25s ease;
+    }
+
+    .seal-ring:active { transform: scale(0.9); }
+
+    .hero-card h1 {
+      font-size: clamp(2.5rem, 9vw, 3.5rem);
+      color: var(--accent-pink);
+      line-height: 1.1;
+    }
+
+    .hero-sub {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 400px;
+    }
+
+    .hero-hint {
+      font-size: 0.72rem;
+      color: var(--text-soft);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Mood Check-In Card */
+    .mood-card {
+      padding: 22px 18px;
+      text-align: center;
+    }
+
+    .mood-card h3 {
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+
+    .mood-card .mood-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .mood-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .mood-btn {
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fdf2f8;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mood-btn:active { transform: scale(0.93); }
+
+    .mood-btn.selected {
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.72), rgba(139, 92, 246, 0.72));
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: 0 6px 20px rgba(236, 72, 153, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .mood-reply {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: #fce7f3;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.3s ease;
+    }
+
+    /* Sweet Line Card */
+    .line-card {
+      padding: 22px 20px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .section-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 1.3px;
+      color: #fbcfe8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .line-quote {
+      font-size: 1.02rem;
+      line-height: 1.6;
+      color: #fff;
+      margin: 10px 0 12px;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .line-quote.fade {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .line-tap-hint {
+      font-size: 0.74rem;
+      color: var(--accent-gold);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Virtual Hug Card */
+    .hug-card {
+      padding: 22px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .hug-text h3 { font-size: 1rem; font-weight: 600; margin-bottom: 3px; }
+    .hug-text p { font-size: 0.8rem; color: var(--text-muted); }
+
+    .hug-count {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.74rem;
+      color: var(--accent-pink);
+      font-weight: 600;
+    }
+
+    .hug-btn {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      background: linear-gradient(135deg, #f43f5e, #ec4899);
+      color: #fff;
+      font-size: 1.6rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 26px rgba(244, 63, 94, 0.42);
+      transition: transform 0.2s ease;
+    }
+
+    .hug-btn:active { transform: scale(0.86); }
+    .hug-btn.beat { animation: heartBeat 0.45s ease; }
+
+    @keyframes heartBeat {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.22); }
+      70% { transform: scale(0.95); }
+      100% { transform: scale(1); }
+    }
+
+    /* Secret 3-Tap Easter Egg Modal */
+    .secret-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2600;
+      background: rgba(6, 4, 18, 0.84);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .secret-overlay.open { display: flex; opacity: 1; }
+
+    .secret-box {
+      width: 100%;
+      max-width: 390px;
+      padding: 28px 22px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .secret-box h2 { font-size: 2rem; color: var(--accent-gold); }
+    .secret-box p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.65; }
+  </style>
+</head>
+<body class="gate-locked">
+  <!-- Ambient Background -->
+  <div class="liquid-bg">
+    <div class="orb orb-1" id="orb-1"></div>
+    <div class="orb orb-2" id="orb-2"></div>
+    <div class="orb orb-3" id="orb-3"></div>
+  </div>
+
+  <!-- FULL-SCREEN BLURRED ENTRY GATE (Starts Music Automatically on Enter) -->
+  <div id="entry-gate" class="entry-gate">
+    <div class="glass-card gate-card">
+      <div class="gate-seal" onclick="enterWebsite(event)">
+        <i class="fa-solid fa-envelope-open-text"></i>
+      </div>
+      <h2 class="romantic-font">🧿 Madam Jiii 🦚</h2>
+      <p>Tap the button below to enter your little surprise space ✨</p>
+      <button class="glass-btn" onclick="enterWebsite(event)" style="width:100%;">
+        Click &amp; Open 🚀
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN SCROLLABLE HOME CONTENT -->
+  <main class="home-wrap">
+    <!-- Hero Card -->
+    <section class="glass-card hero-card reveal" data-tilt>
+      <div class="seal-ring" id="peacock-secret" title="Tap me 3 times">🦚</div>
+      <h1 class="romantic-font">Hey, Chutkiii 🤍</h1>
+      <p class="hero-sub">
+        I made this little space just for you. Nothing fancy—just our photos,
+        sweet voice notes, small letters, and a few fun things to make you smile.
+      </p>
+      <span class="hero-hint">Use the dock below to switch tabs anytime ✨</span>
+    </section>
+
+    <!-- Daily Mood Check-In -->
+    <section class="glass-card mood-card reveal" data-tilt>
+      <h3>How are you feeling right now?</h3>
+      <p class="mood-sub">Tap your mood and watch the glow change for you</p>
+      <div class="mood-pills">
+        <button class="mood-btn" onclick="pickMood('happy', this)">😊 Happy</button>
+        <button class="mood-btn" onclick="pickMood('tired', this)">😴 Tired</button>
+        <button class="mood-btn" onclick="pickMood('missing', this)">🥺 Missing You</button>
+        <button class="mood-btn" onclick="pickMood('hungry', this)">🍫 Hungry</button>
+        <button class="mood-btn" onclick="pickMood('annoyed', this)">😤 Mad at Bakasurrr</button>
+      </div>
+      <div class="mood-reply" id="mood-reply">
+        Tap any mood above, Madam Jiii 🌸
+      </div>
+    </section>
+
+    <!-- Tap for a Simple Sweet Line -->
+    <section class="glass-card line-card reveal" data-tilt onclick="nextSweetLine(event)">
+      <div class="section-label">
+        <i class="fa-solid fa-sparkles" style="color: var(--accent-gold)"></i>
+        <span>Little Note for You</span>
+      </div>
+      <p class="line-quote" id="sweet-line">
+        "Honestly, talking to you is still the best part of my whole day."
+      </p>
+      <span class="line-tap-hint">
+        <i class="fa-solid fa-hand-pointer"></i> Tap card for another line
+      </span>
+    </section>
+
+    <!-- Virtual Hug Button -->
+    <section class="glass-card hug-card reveal" data-tilt>
+      <div class="hug-text">
+        <h3>Need a quick hug? 🫂</h3>
+        <p>Tap the button anytime you want a warm virtual hug.</p>
+        <span class="hug-count" id="hug-count">Hugs collected: 0</span>
+      </div>
+      <button class="hug-btn" id="hug-btn" onclick="sendHug(event)" aria-label="Send a hug">
+        🫂
+      </button>
+    </section>
+  </main>
+
+  <!-- Hidden 3-Tap Secret Modal -->
+  <div class="secret-overlay" id="secret-modal" onclick="closeSecretModal(event)">
+    <div class="glass-card secret-box">
+      <div style="font-size: 2.5rem;">🧿✨🦚</div>
+      <h2 class="romantic-font">You Found the Secret!</h2>
+      <p>
+        Just wanted to say—no matter how busy days get, you will always be my
+        favorite person to annoy, laugh with, and care about. Stay happy always, Chutkiii! 🤍
+      </p>
+      <button class="glass-btn" onclick="closeSecretModal(event, true)">Close 💖</button>
+    </div>
+  </div>
+
+  <!-- STATIONARY FLOATING BOTTOM DOCK -->
+  <nav class="spatial-dock">
+    <a href="index.html" class="dock-item"><i class="fa-solid fa-house"></i><span>Home</span></a>
+    <a href="memories.html" class="dock-item"><i class="fa-solid fa-images"></i><span>Memories</span></a>
+    <a href="letters.html" class="dock-item"><i class="fa-solid fa-envelope"></i><span>Letters</span></a>
+    <a href="timeline.html" class="dock-item"><i class="fa-solid fa-clock-rotate-left"></i><span>Timeline</span></a>
+    <a href="surprise.html" class="dock-item"><i class="fa-solid fa-jar"></i><span>Fun Jar</span></a>
+  </nav>
+
+  <script src="js/main.js"></script>
+  <script>
+    // 1. Entry Blur Gate Logic (Shows once per visit; starts music on Enter)
+    (function checkGate() {
+      const gate = document.getElementById("entry-gate");
+      if (sessionStorage.getItem("chutkiii_entered") === "1") {
+        gate.style.display = "none";
+        document.body.classList.remove("gate-locked");
+      }
+    })();
+
+    function enterWebsite(e) {
+      sessionStorage.setItem("chutkiii_entered", "1");
+      if (window.BgMusic) window.BgMusic.start();
+      const gate = document.getElementById("entry-gate");
+      gate.classList.add("hidden-gate");
+      document.body.classList.remove("gate-locked");
+      if (e && e.clientX) {
+        spawnEmojiBurst(e.clientX, e.clientY, ["✨", "💖", "🦚", "🤍"], 18);
+      }
+      setTimeout(() => { gate.style.display = "none"; }, 680);
+    }
+
+    // 2. Mood Check-In + Liquid Orb Color Shift
+    const moodData = {
+      happy: {
+        text: "Yay! Keep that pretty smile on your face all day—it literally makes everything better. 🌸✨",
+        c1: "#ec4899", c2: "#8b5cf6", c3: "#f59e0b"
+      },
+      tired: {
+        text: "Take a small break, drink some water, and rest your eyes. You work way too hard, Madam Jiii. 🤍",
+        c1: "#6366f1", c2: "#3b82f6", c3: "#a855f7"
+      },
+      missing: {
+        text: "Arey, I am just one text or call away! Open the Memories tab and listen to our clips meanwhile. 🫂",
+        c1: "#f43f5e", c2: "#a855f7", c3: "#fb7185"
+      },
+      hungry: {
+        text: "Go eat something tasty right now! And yes, I still remember your homemade Badam ka Halwa. 🍫🥣",
+        c1: "#f59e0b", c2: "#ec4899", c3: "#f97316"
+      },
+      annoyed: {
+        text: "Okay okay, Bakasurrr is officially saying sorry! Please forgive your Goluraaam/Aaalooo? 🥺🙏",
+        c1: "#e11d48", c2: "#7c3aed", c3: "#facc15"
+      }
+    };
+
+    function pickMood(key, btn) {
+      document.querySelectorAll(".mood-btn").forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      const m = moodData[key];
+      const reply = document.getElementById("mood-reply");
+      reply.style.opacity = "0";
+      setTimeout(() => {
+        reply.textContent = m.text;
+        reply.style.opacity = "1";
+      }, 180);
+
+      document.getElementById("orb-1").style.background = m.c1;
+      document.getElementById("orb-2").style.background = m.c2;
+      document.getElementById("orb-3").style.background = m.c3;
+    }
+
+    // 3. Tap-to-Change Simple Sweet Lines
+    const sweetLines = [
+      "\"Honestly, talking to you is still the best part of my whole day.\"",
+      "\"You can call me Bakasurrr or Aaalooo all day—I secretly love it.\"",
+      "\"Your voice makes even normal songs feel ten times more special.\"",
+      "\"No matter how bad a day goes, one smile from you fixes everything.\"",
+      "\"Thank you for always being my safe and easy place to talk. 🤍\"",
+      "\"Even when we walk different ways, looking back and smiling is my favorite part.\"",
+      "\"Stay just the way you are—cute, kind, and a little bit crazy. 🌸\""
+    ];
+    let lineIdx = 0;
+
+    function nextSweetLine(e) {
+      const el = document.getElementById("sweet-line");
+      el.classList.add("fade");
+      spawnEmojiBurst(e.clientX, e.clientY, ["✨", "🤍", "🌸"], 8);
+      setTimeout(() => {
+        lineIdx = (lineIdx + 1) % sweetLines.length;
+        el.textContent = sweetLines[lineIdx];
+        el.classList.remove("fade");
+      }, 240);
+    }
+
+    // 4. Virtual Hug Counter
+    let hugs = parseInt(localStorage.getItem("chutkiii_hugs") || "0", 10);
+    const hugCountEl = document.getElementById("hug-count");
+    hugCountEl.textContent = `Hugs collected: ${hugs}`;
+
+    function sendHug(e) {
+      hugs++;
+      localStorage.setItem("chutkiii_hugs", String(hugs));
+      hugCountEl.textContent = `Hugs collected: ${hugs}`;
+
+      const btn = document.getElementById("hug-btn");
+      btn.classList.remove("beat");
+      void btn.offsetWidth;
+      btn.classList.add("beat");
+
+      const rect = btn.getBoundingClientRect();
+      spawnEmojiBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, ["🫂", "💖", "🤍", "✨"], 14);
+      showToast("Warm hug sent! 🫂💖");
+    }
+
+    // 5. Secret 3-Tap Easter Egg
+    let peacockTaps = 0;
+    let tapReset = null;
+    document.getElementById("peacock-secret").addEventListener("click", (e) => {
+      peacockTaps++;
+      clearTimeout(tapReset);
+      tapReset = setTimeout(() => (peacockTaps = 0), 1500);
+
+      spawnEmojiBurst(e.clientX, e.clientY, ["🦚", "✨"], 6);
+      if (peacockTaps === 3) {
+        peacockTaps = 0;
+        document.getElementById("secret-modal").classList.add("open");
+        spawnEmojiBurst(window.innerWidth / 2, window.innerHeight / 2, ["✨", "🧿", "💖", "🦚"], 24);
+      }
+    });
+
+    function closeSecretModal(e, force = false) {
+      if (force || e.target.id === "secret-modal") {
+        document.getElementById("secret-modal").classList.remove("open");
+      }
+    }
+  </script>
+</body>
+</html>

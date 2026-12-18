@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>🕰️ Our Timeline — Chutkiii</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#060412" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/glass.css" />
+  <style>
+    .tl-wrap {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px 16px 38px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .tl-hero {
+      padding: 28px 20px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tl-hero-icon {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.36), rgba(139, 92, 246, 0.38));
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 14px 30px rgba(139, 92, 246, 0.36);
+      animation: clockFloat 3.6s ease-in-out infinite;
+    }
+
+    .tl-hero-icon::after {
+      content: "";
+      position: absolute;
+      inset: -7px;
+      border-radius: 26px;
+      border: 1px solid rgba(255, 196, 228, 0.32);
+      animation: haloPulse 2.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes haloPulse {
+      0%, 100% { transform: scale(0.96); opacity: 0.35; }
+      50% { transform: scale(1.07); opacity: 0.85; }
+    }
+
+    @keyframes clockFloat {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(4deg); }
+    }
+
+    .tl-hero h1 {
+      font-size: clamp(2.3rem, 8.5vw, 3.25rem);
+      color: var(--accent-pink);
+      line-height: 1.1;
+      text-shadow: 0 6px 24px rgba(236, 72, 153, 0.32);
+    }
+
+    .tl-hero p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.58;
+      max-width: 420px;
+    }
+
+    .tl-chip {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 0.75rem;
+      color: #fce7f3;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      backdrop-filter: blur(12px);
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .filter-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 4px;
+      scrollbar-width: none;
+      flex: 1;
+    }
+
+    .filter-scroll::-webkit-scrollbar { display: none; }
+
+    .tl-filter {
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text-muted);
+      font-size: 0.79rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.3s var(--spring-jelly, cubic-bezier(0.34, 1.56, 0.64, 1)),
+                  background 0.25s ease,
+                  color 0.25s ease;
+    }
+
+    .tl-filter:active { transform: scale(0.92); }
+
+    .tl-filter.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.85), rgba(139, 92, 246, 0.85));
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: 0 8px 22px rgba(236, 72, 153, 0.38);
+    }
+
+    .sort-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.09);
+      color: #fce7f3;
+      font-size: 0.86rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.35s var(--spring-jelly, cubic-bezier(0.34, 1.56, 0.64, 1)),
+                  background 0.22s ease;
+    }
+
+    .sort-btn.flipped {
+      transform: rotate(180deg);
+      background: rgba(236, 72, 153, 0.34);
+    }
+
+    .timeline-stage {
+      position: relative;
+      padding-left: 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .timeline-track {
+      position: absolute;
+      left: 11px;
+      top: 14px;
+      bottom: 14px;
+      width: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .timeline-beam {
+      width: 100%;
+      height: 0%;
+      border-radius: 999px;
+      background: linear-gradient(to bottom, #ff7eb6, #a78bfa, #67e8f9, #fcd34d);
+      box-shadow: 0 0 18px rgba(255, 126, 182, 0.9);
+      transition: height 0.14s ease-out;
+    }
+
+    .tl-node {
+      position: relative;
+      animation: nodeEnter 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes nodeEnter {
+      from { opacity: 0; transform: translateY(18px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .tl-dot {
+      position: absolute;
+      left: -32px;
+      top: 22px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #1a1038;
+      border: 2px solid rgba(255, 196, 228, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      transition: transform 0.35s ease, box-shadow 0.35s ease, background 0.35s ease;
+    }
+
+    .tl-dot::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff7eb6;
+    }
+
+    .tl-node.lit .tl-dot,
+    .tl-node.is-open .tl-dot {
+      background: linear-gradient(135deg, #ff7eb6, #fcd34d);
+      border-color: #fff;
+      box-shadow: 0 0 0 5px rgba(255, 126, 182, 0.2), 0 0 18px rgba(255, 126, 182, 0.95);
+      transform: scale(1.14);
+    }
+
+    .tl-node.lit .tl-dot::after,
+    .tl-node.is-open .tl-dot::after { background: #fff; }
+
+    .tl-card { padding: 0; }
+
+    .tl-node.is-open .tl-card {
+      border-color: rgba(255, 165, 214, 0.66);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.56),
+        0 24px 56px rgba(236, 72, 153, 0.28);
+    }
+
+    .tl-head {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+      padding: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      user-select: none;
+    }
+
+    .tl-head:active { transform: scale(0.99); }
+
+    .tl-head-left { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .tl-meta-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+
+    .tl-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--accent-gold);
+      background: rgba(252, 211, 77, 0.14);
+      border: 1px solid rgba(252, 211, 77, 0.3);
+    }
+
+    .tl-mood-tag {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      color: #fbcfe8;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .tl-title { font-size: 1.02rem; font-weight: 600; color: #fff; line-height: 1.32; }
+    .tl-preview { font-size: 0.83rem; color: var(--text-muted); line-height: 1.5; }
+
+    .tl-head-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .tl-emoji-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.28rem;
+      transition: transform 0.38s var(--spring-jelly, cubic-bezier(0.34, 1.56, 0.64, 1)),
+                  background 0.3s ease;
+    }
+
+    .tl-node.is-open .tl-emoji-box {
+      transform: scale(1.12) rotate(-7deg);
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.62), rgba(139, 92, 246, 0.62));
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.35);
+    }
+
+    .tl-arrow {
+      font-size: 0.74rem;
+      color: var(--text-soft);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tl-node.is-open .tl-arrow { transform: rotate(180deg); color: var(--accent-pink); }
+
+    .tl-expand {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transform: perspective(900px) rotateX(-8deg);
+      transform-origin: top center;
+      transition: grid-template-rows 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.38s ease,
+                  transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tl-node.is-open .tl-expand {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transform: perspective(900px) rotateX(0deg);
+    }
+
+    .tl-expand-inner { overflow: hidden; }
+
+    .tl-story-box {
+      margin: 0 14px 16px;
+      padding: 16px;
+      border-radius: 18px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 196, 228, 0.04) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tl-story-text { font-size: 0.89rem; line-height: 1.72; color: #fdf2f8; }
+
+    .tl-quote-pill {
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: rgba(236, 72, 153, 0.14);
+      border-left: 3px solid var(--accent-pink);
+      font-size: 0.83rem;
+      color: #fce7f3;
+      font-style: italic;
+    }
+
+    .tl-delete-btn {
+      align-self: flex-end;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 63, 94, 0.38);
+      background: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
+      font-size: 0.73rem;
+      cursor: pointer;
+    }
+
+    .wish-card {
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .wish-card h2 { font-size: 1.08rem; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 8px; }
+    .wish-card p { font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; }
+    .wish-form { display: flex; flex-direction: column; gap: 10px; }
+
+    .glass-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .glass-input::placeholder { color: var(--text-soft); }
+    .glass-input:focus { border-color: var(--accent-pink); background: rgba(255, 255, 255, 0.13); }
+
+    .wish-emoji-picker { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .pick-em {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 1.15rem;
+      cursor: pointer;
+      transition: transform 0.28s var(--spring-jelly, cubic-bezier(0.34, 1.56, 0.64, 1)),
+                  background 0.2s ease;
+    }
+
+    .pick-em.chosen {
+      background: rgba(236, 72, 153, 0.48);
+      border-color: rgba(255, 255, 255, 0.58);
+      transform: scale(1.12);
+    }
+
+    .tl-footer-card {
+      padding: 22px 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tl-footer-card h3 { font-size: 1.7rem; color: var(--accent-gold); }
+    .tl-footer-card p { font-size: 0.84rem; color: var(--text-muted); line-height: 1.55; max-width: 380px; }
+  </style>
+</head>
+<body>
+  <div class="liquid-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <main class="tl-wrap">
+    <header class="glass-card tl-hero reveal" data-tilt>
+      <div class="tl-hero-icon">🕰️</div>
+      <h1 class="romantic-font">Madam G × Bakasur</h1>
+      <p>
+        Pehli KitKat se lekar Shyam Mandir bracelet, 9 Dec birthday surprise aur "I love you too" tak—har chapter tap karke padho. ✨
+      </p>
+      <span class="tl-chip" id="chapter-count">
+        <i class="fa-solid fa-book-open" style="color:var(--accent-pink)"></i> 12 Chapters
+      </span>
+    </header>
+
+    <div class="controls-bar reveal">
+      <div class="filter-scroll">
+        <button class="tl-filter active" onclick="setTlFilter('all', this)">All</button>
+        <button class="tl-filter" onclick="setTlFilter('sweet', this)">Sweet 🌸</button>
+        <button class="tl-filter" onclick="setTlFilter('funny', this)">Funny 🤪</button>
+        <button class="tl-filter" onclick="setTlFilter('core', this)">Core 💖</button>
+        <button class="tl-filter" onclick="setTlFilter('future', this)">Future ✨</button>
+      </div>
+      <button id="sort-btn" class="sort-btn" onclick="toggleOrder()" title="Flip order" aria-label="Flip timeline order">
+        <i class="fa-solid fa-arrow-down-short-wide"></i>
+      </button>
+    </div>
+
+    <section class="timeline-stage reveal" id="timeline-stage">
+      <div class="timeline-track">
+        <div class="timeline-beam" id="timeline-beam"></div>
+      </div>
+      <div id="timeline-nodes" style="display:flex; flex-direction:column; gap:18px;"></div>
+    </section>
+
+    <section class="glass-card wish-card reveal" data-tilt>
+      <h2><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--accent-gold)"></i> Add a Future Plan</h2>
+      <p>Next meeting ke liye koi cute plan hai? Yahan likh kar hamari timeline pe pin kar do! ✨</p>
+      <form class="wish-form" onsubmit="addFutureChapter(event)">
+        <input type="text" id="wish-title" class="glass-input" placeholder="e.g., Maggi party & silly selfies 📸" maxlength="60" required />
+        <input type="text" id="wish-note" class="glass-input" placeholder="Chhota sa note (optional)" maxlength="140" />
+        <div class="wish-emoji-picker">
+          <button type="button" class="pick-em chosen" data-em="✨">✨</button>
+          <button type="button" class="pick-em" data-em="🍫">🍫</button>
+          <button type="button" class="pick-em" data-em="🍜">🍜</button>
+          <button type="button" class="pick-em" data-em="🎶">🎶</button>
+          <button type="button" class="pick-em" data-em="📸">📸</button>
+          <button type="button" class="pick-em" data-em="🫂">🫂</button>
+        </div>
+        <button type="submit" class="glass-btn" style="width:100%;">
+          <i class="fa-solid fa-plus"></i> Pin to Timeline
+        </button>
+      </form>
+    </section>
+
+    <section class="glass-card tl-footer-card reveal">
+      <h3 class="romantic-font">To Be Continued... 🦚</h3>
+      <p>Abhi toh bas shuruat hai, Radhe—bahut saari hasi, Maggi, songs aur memories aani baaki hain. Nazar na lage kabhi! 🧿🤍</p>
+    </section>
+  </main>
+
+  <!-- STATIONARY FLOATING BOTTOM DOCK -->
+  <nav class="spatial-dock">
+    <a href="index.html" class="dock-item"><i class="fa-solid fa-house"></i><span>Home</span></a>
+    <a href="memories.html" class="dock-item"><i class="fa-solid fa-images"></i><span>Memories</span></a>
+    <a href="letters.html" class="dock-item"><i class="fa-solid fa-envelope"></i><span>Letters</span></a>
+    <a href="timeline.html" class="dock-item"><i class="fa-solid fa-clock-rotate-left"></i><span>Timeline</span></a>
+    <a href="surprise.html" class="dock-item"><i class="fa-solid fa-jar"></i><span>Fun Jar</span></a>
+  </nav>
+
+  <script src="js/main.js"></script>
+  <script>
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    const baseChapters = [
+      {
+        id: "ch1",
+        step: "Chapter 01",
+        category: "funny",
+        mood: "Inside Jokes 😂",
+        emoji: "👹",
+        title: "Our Legendary Nicknames",
+        preview: "Bakasur, Golu Ram, Mahapagal & Aloo vs. Madam G, Chutki, Doraemon, Sakhi & Radhe.",
+        story: "Normal names hum dono ke liye kabhi nahi bane! Tumne mujhe Bakasur, Golu Ram, Mahapagal aur Aloo (Aryan → Aaru → Aloo 🥔😂) bolna shuru kiya, aur maine tumhe Madam G, Chutki, Doraemon, Sakhi aur Radhe. Har naam hamari apni cute language ban gaya.",
+        quote: "Teasing non-stop, aur care usse bhi zyada! 😂🤍"
+      },
+      {
+        id: "ch2",
+        step: "Chapter 02",
+        category: "sweet",
+        mood: "First Gifts 🍫",
+        emoji: "🔮",
+        title: "First KitKat & Magic Water-Growing Balls",
+        preview: "Pehli KitKat aur woh magic balls jo tumne khud maangi thi.",
+        story: "Sabse pehle jab maine tumhe pehli baar KitKat di thi 🍫—chhota sa gesture tha par dil mein reh gaya. Aur phir woh magic water-growing balls 🔮 jo tumne khud maangi thi aur maine laa kar di thi! Itni random aur cute memory sirf hamari ho sakti hai.",
+        quote: "Chhoti-chhoti cheezein hi sabse zyada yaad rehti hain. ✨"
+      },
+      {
+        id: "ch3",
+        step: "Chapter 03",
+        category: "sweet",
+        mood: "Food Exchange 🍜",
+        emoji: "🥣",
+        title: "Badam ka Halwa & Homemade Maggi",
+        preview: "Tumhare haath ka Badam Halwa aur mere haath ki Maggi.",
+        story: "Tumne apne haathon se mere liye Badam ka Halwa banaya 🥣—taste 10/10 aur effort 100/10! Aur badle mein jab maine tumhare liye Maggi banayi 🍜 aur tumhe itni pasand aayi, tumhara happy reaction dekh kar mera din ban gaya tha.",
+        quote: "Official foodie partnership since day one! 🥣🍜"
+      },
+      {
+        id: "ch4",
+        step: "Chapter 04",
+        category: "core",
+        mood: "Sweet Voice 🎶",
+        emoji: "🎙️",
+        title: "'Sami Sami' in Your Voice",
+        preview: "Ek voice clip jisne gaane ko mera all-time favorite bana diya.",
+        story: "Jis din tumne apni sweet voice mein 'Sami Sami' gaya aur bheja, uss din se woh sirf ek song nahi raha—meri favorite voice memory ban gayi. Mood off ho toh bas tumhari aawaz sun loon, sab theek ho jata hai.",
+        quote: "One voice clip, infinite replays. 🎧✨"
+      },
+      {
+        id: "ch5",
+        step: "Diwali Night",
+        category: "sweet",
+        mood: "Festive Glow 🪔",
+        emoji: "🪔",
+        title: "12 AM Diwali Wish & Outfit Pics",
+        preview: "Raat 12 baje wish + Diwali outfit mein cute photos aur videos.",
+        story: "Diwali ki raat theek 12 baje tumhara wish aaya 🪔✨, aur uske baad tumne apne Diwali outfit mein itni saari cute photos aur pyaari videos bheji! Sach mein uss raat tumhari smile ne poori Diwali bright kar di thi.",
+        quote: "Best Diwali night ever, Madam G! 🪔🌸"
+      },
+      {
+        id: "ch6",
+        step: "28 October",
+        category: "core",
+        mood: "Pure Honesty 🤍",
+        emoji: "🕊️",
+        title: "Our Honest October 28 Talk",
+        preview: "No fake lifetime promises, no pressure—just real value for today.",
+        story: "28 October ki hamari woh baat bahut special thi. Humne decide kiya ki koi jhoote future promises ya false hope nahi denge, koi zabardasti ka pressure nahi dalenge—bas aaj jo hamare paas hai uski dil se value karenge aur cheezon ko naturally grow hone denge.",
+        quote: "Real honesty > fake promises, always. 🤍✨"
+      },
+      {
+        id: "ch7",
+        step: "9 November",
+        category: "core",
+        mood: "Divine Blessing 🧿",
+        emoji: "🛕",
+        title: "Shyam Mandir Divine Bracelet",
+        preview: "Tum Shyam Mandir se laayi thi, aur maine usi mandir mein jaakar pehna.",
+        story: "Tum mere liye Shyam Mandir se ek divine bracelet le kar aayi thi 🧿🙏. Woh mere liye itna special tha ki maine usse tab tak nahi pehna jab tak main khud Diwali ke baad 9 November ko usi SAME Shyam Mandir nahi gaya. Wahan jaakar pehna—pure sukoon wali feeling thi.",
+        quote: "Shyam Baba's blessing + your care = priceless. 🛕🧿"
+      },
+      {
+        id: "ch8",
+        step: "Core Memory",
+        category: "core",
+        mood: "Comfort & Smiles 🫂",
+        emoji: "👀",
+        title: "The Walk, Chocolate, 2 Hugs & Goodbye Smiles",
+        preview: "Saath ghoomna, 2 safe hugs, aur alag jaate waqt baar-baar mud kar smile karna.",
+        story: "Saath mein walk karna, baatein karna, iss baar tumhara khud apne haath se mujhe chocolate dena 🍫, aur woh 2 warm hugs 🫂 jisme bilkul safe aur sukoon feel hua. Aur jab alag-alag raste jaana pada, hum dono baar-baar mud kar ek dusre ko dekh kar smile kar rahe the 👀😊—unforgettable!",
+        quote: "Those goodbye smiles still live rent-free in my head. 🤍"
+      },
+      {
+        id: "ch9",
+        step: "9 Dec • 12 AM & School",
+        category: "core",
+        mood: "Best Birthday 🎁",
+        emoji: "🎂",
+        title: "Midnight Wishes & Handmade Gift Box",
+        preview: "12 AM long messages + chocolates, 15–20 ribbon chits, 3 gym keychains, Doraemon stickers & diary.",
+        story: "Raat 12 baje tumhare bade messages—jisme tumne mujhe apna biggest comfort zone aur best friend kaha 🌙. Aur subah school mein chocolates aur handmade gift box! 15–20 vintage ribbon-tied chits 🎀, chhote pouch mein 3 gym keychains 💪, bahut saare Doraemon stickers 🤖, aur daily to-do list ke liye pyaari si diary 📓!",
+        quote: "Every single item inside the box showed how well you know me. 🥹🎁"
+      },
+      {
+        id: "ch10",
+        step: "9 Dec • Evening",
+        category: "core",
+        mood: "Pure Gold 🎶",
+        emoji: "🎧",
+        title: "3–4 Minute Singing Birthday Audio",
+        preview: "Tumhari khud ki aawaz mein 3–4 songs ka mashup + Happy Birthday wish.",
+        story: "Ghar aane ke baad tumne khud apni sweet voice mein 3–4 minute ka audio bheja—3–4 songs mix karke gaaye aur last mein Happy Birthday wish kiya 🎙️🎂. Usi din tumne mujhe meri life ka sabse best birthday de diya!",
+        quote: "Saved forever—my most favorite birthday gift ever. ❤️"
+      },
+      {
+        id: "ch11",
+        step: "Recent Milestone",
+        category: "core",
+        mood: "Love 💖",
+        emoji: "❤️",
+        title: "'I Love You' & 'I Love You Too'",
+        preview: "Finally saying what our hearts already felt.",
+        story: "Jab maine finally tumse 'I love you' bola aur tumne 'I love you too' kaha—us moment ne sab kuch complete feel kara diya. Best friends se lekar ek dusre ka safe home banne tak, yeh safar sabse pyaara hai.",
+        quote: "Simple words, the happiest feeling ever. 💖🤍"
+      },
+      {
+        id: "ch12",
+        step: "25 Jan • Upcoming",
+        category: "future",
+        mood: "Birthday Soon 🎉",
+        emoji: "🎉",
+        title: "Madam G's Birthday!",
+        preview: "25 January ka wait—ab meri baari hai tumhara din special banane ki!",
+        story: "9 December ko tumne jo kiya uske baad ab 25 January ko meri baari hai! Ready rehna Chutkiii—bahut saari khushiyan, smiles aur surprises tumhara wait kar rahe hain. Advance Happy Birthday, Radhe! 🎂✨",
+        quote: "Counting down to 25 Jan! 🧿🦚💖"
+      }
+    ];
+
+    let activeFilter = "all";
+    let reversedOrder = false;
+    let openChapterId = "ch11";
+    let pickedEmoji = "✨";
+    let customChapters = (() => {
+      try { return JSON.parse(localStorage.getItem("chutkiii_future_chapters") || "[]"); }
+      catch (e) { return []; }
+    })();
+
+    function getAllChapters() {
+      return [...baseChapters, ...customChapters];
+    }
+
+    function updateStats() {
+      const total = getAllChapters().length;
+      document.getElementById("chapter-count").innerHTML =
+        `<i class="fa-solid fa-book-open" style="color:var(--accent-pink)"></i> ${total} Chapters`;
+    }
+
+    function renderTimeline() {
+      const container = document.getElementById("timeline-nodes");
+      container.innerHTML = "";
+
+      let list = getAllChapters().filter((c) => activeFilter === "all" || c.category === activeFilter);
+      if (reversedOrder) list = [...list].reverse();
+
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="glass-card" style="padding:26px 18px; text-align:center; color:var(--text-muted); font-size:0.88rem;">
+            No chapters in this category yet! Add a future plan below ✨
+          </div>
+        `;
+        return;
+      }
+
+      list.forEach((ch, idx) => {
+        const isOpen = openChapterId === ch.id;
+        const node = document.createElement("div");
+        node.className = `tl-node ${isOpen ? "is-open" : ""}`;
+        node.id = `node-${escapeHtml(ch.id)}`;
+        node.style.animationDelay = `${idx * 55}ms`;
+
+        node.innerHTML = `
+          <div class="tl-dot"></div>
+          <article class="glass-card tl-card">
+            <button type="button" class="tl-head" aria-expanded="${isOpen}">
+              <div class="tl-head-left">
+                <div class="tl-meta-row">
+                  <span class="tl-badge">${escapeHtml(ch.step)}</span>
+                  <span class="tl-mood-tag">${escapeHtml(ch.mood)}</span>
+                </div>
+                <h3 class="tl-title">${escapeHtml(ch.title)}</h3>
+                <p class="tl-preview">${escapeHtml(ch.preview)}</p>
+              </div>
+              <div class="tl-head-right">
+                <div class="tl-emoji-box">${escapeHtml(ch.emoji)}</div>
+                <i class="fa-solid fa-chevron-down tl-arrow"></i>
+              </div>
+            </button>
+
+            <div class="tl-expand">
+              <div class="tl-expand-inner">
+                <div class="tl-story-box">
+                  <p class="tl-story-text">${escapeHtml(ch.story)}</p>
+                  ${ch.quote ? `<div class="tl-quote-pill">"${escapeHtml(ch.quote)}"</div>` : ""}
+                  ${ch.isCustom ? `<button type="button" class="tl-delete-btn" onclick="deleteCustomChapter('${escapeHtml(ch.id)}', event)"><i class="fa-solid fa-trash"></i> Remove</button>` : ""}
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+
+        node.querySelector(".tl-head").addEventListener("click", (e) => toggleChapter(ch.id, e));
+        container.appendChild(node);
+      });
+
+      scheduleBeamUpdate();
+    }
+
+    function toggleChapter(id, e) {
+      const wasSame = openChapterId === id;
+      document.querySelectorAll(".tl-node.is-open").forEach((n) => {
+        n.classList.remove("is-open");
+        const btn = n.querySelector(".tl-head");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+      });
+
+      if (wasSame) {
+        openChapterId = null;
+        return;
+      }
+
+      openChapterId = id;
+      const target = document.getElementById(`node-${id}`);
+      if (target) {
+        target.classList.add("is-open");
+        const btn = target.querySelector(".tl-head");
+        if (btn) btn.setAttribute("aria-expanded", "true");
+        if (e && e.clientX) spawnEmojiBurst(e.clientX, e.clientY, ["✨", "🤍"], 7);
+        setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "nearest" }), 250);
+      }
+    }
+
+    function setTlFilter(cat, btn) {
+      activeFilter = cat;
+      document.querySelectorAll(".tl-filter").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderTimeline();
+    }
+
+    function toggleOrder() {
+      reversedOrder = !reversedOrder;
+      document.getElementById("sort-btn").classList.toggle("flipped", reversedOrder);
+      showToast(reversedOrder ? "Showing newest first ✨" : "Showing from Chapter 01 ✨");
+      renderTimeline();
+    }
+
+    document.querySelectorAll(".pick-em").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pick-em").forEach((b) => b.classList.remove("chosen"));
+        btn.classList.add("chosen");
+        pickedEmoji = btn.dataset.em;
+      });
+    });
+
+    function addFutureChapter(e) {
+      e.preventDefault();
+      const titleInput = document.getElementById("wish-title");
+      const noteInput = document.getElementById("wish-note");
+      const title = titleInput.value.trim();
+      const note = noteInput.value.trim();
+      if (!title) return;
+
+      const newCh = {
+        id: "future_" + Date.now(),
+        step: "Future Plan",
+        category: "future",
+        mood: "Dream ✨",
+        emoji: pickedEmoji,
+        title,
+        preview: note || "Pinned by you for our upcoming memories.",
+        story: note || "Ek naya cute plan hamari timeline pe—jaldi poora karna hai!",
+        quote: "Coming soon in Madam G × Bakasur story. ✨",
+        isCustom: true
+      };
+
+      customChapters.push(newCh);
+      localStorage.setItem("chutkiii_future_chapters", JSON.stringify(customChapters));
+
+      titleInput.value = "";
+      noteInput.value = "";
+      openChapterId = newCh.id;
+      updateStats();
+      renderTimeline();
+      spawnEmojiBurst(window.innerWidth / 2, window.innerHeight / 2, [pickedEmoji, "✨", "💖"], 16);
+      showToast("Pinned to our timeline! ✨");
+    }
+
+    function deleteCustomChapter(id, e) {
+      e.stopPropagation();
+      customChapters = customChapters.filter((c) => c.id !== id);
+      localStorage.setItem("chutkiii_future_chapters", JSON.stringify(customChapters));
+      if (openChapterId === id) openChapterId = null;
+      updateStats();
+      renderTimeline();
+      showToast("Removed from timeline");
+    }
+
+    let beamRaf = null;
+    function updateScrollBeam() {
+      beamRaf = null;
+      const stage = document.getElementById("timeline-stage");
+      const beam = document.getElementById("timeline-beam");
+      if (!stage || !beam) return;
+
+      const rect = stage.getBoundingClientRect();
+      const viewMid = window.innerHeight * 0.62;
+      const progress = Math.max(0, Math.min(1, (viewMid - rect.top) / Math.max(1, rect.height)));
+      beam.style.height = `${progress * 100}%`;
+
+      document.querySelectorAll(".tl-node").forEach((node) => {
+        const nRect = node.getBoundingClientRect();
+        if (nRect.top < viewMid) node.classList.add("lit");
+        else node.classList.remove("lit");
+      });
+    }
+
+    function scheduleBeamUpdate() {
+      if (!beamRaf) beamRaf = requestAnimationFrame(updateScrollBeam);
+    }
+
+    window.addEventListener("scroll", scheduleBeamUpdate, { passive: true });
+    window.addEventListener("resize", scheduleBeamUpdate);
+
+    document.addEventListener("DOMContentLoaded", () => {
+      updateStats();
+      renderTimeline();
+    });
+  </script>
+</body>
+</html>

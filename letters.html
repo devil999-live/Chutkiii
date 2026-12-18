@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>💌 Open When... — Chutkiii</title>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/glass.css" />
+  <style>
+    .letters-wrap {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px 16px 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .letters-hero {
+      padding: 28px 20px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hero-envelope-icon {
+      width: 66px;
+      height: 66px;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.85rem;
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.3), rgba(139, 92, 246, 0.3));
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 12px 28px rgba(236, 72, 153, 0.28);
+      animation: floatGentle 3.5s ease-in-out infinite;
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+
+    .letters-hero h1 {
+      font-size: clamp(2.3rem, 8.5vw, 3.2rem);
+      color: var(--accent-pink);
+      line-height: 1.1;
+    }
+
+    .letters-hero p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      max-width: 410px;
+    }
+
+    .progress-panel {
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: #fce7f3;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff7eb6, #a78bfa, #fcd34d);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .actions-row button {
+      flex: 1;
+      padding: 11px 14px;
+      font-size: 0.82rem;
+    }
+
+    .filter-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .filter-strip::-webkit-scrollbar { display: none; }
+
+    .f-pill {
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.25s ease;
+    }
+
+    .f-pill.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.78), rgba(139, 92, 246, 0.78));
+      border-color: rgba(255, 255, 255, 0.42);
+      box-shadow: 0 6px 18px rgba(236, 72, 153, 0.32);
+    }
+
+    .envelope-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .envelope-card {
+      position: relative;
+      padding: 0;
+      overflow: hidden;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.35s ease,
+                  box-shadow 0.4s ease;
+    }
+
+    .envelope-card.is-open {
+      border-color: rgba(255, 165, 214, 0.6);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 22px 54px rgba(236, 72, 153, 0.26);
+    }
+
+    .env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, rgba(255, 126, 182, 0.65), rgba(167, 139, 250, 0.65), rgba(252, 211, 77, 0.65));
+      opacity: 0.45;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .envelope-card.is-open .env-flap { opacity: 1; }
+
+    .env-header {
+      width: 100%;
+      padding: 18px 16px;
+      background: transparent;
+      border: 0;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      user-select: none;
+    }
+
+    .env-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .wax-badge {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.28), rgba(139, 92, 246, 0.28));
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      flex-shrink: 0;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease;
+    }
+
+    .envelope-card.is-open .wax-badge {
+      transform: scale(1.08) rotate(-8deg);
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.75), rgba(139, 92, 246, 0.75));
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.38);
+    }
+
+    .read-dot {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #4ade80;
+      border: 2px solid #120929;
+      display: none;
+    }
+
+    .envelope-card.was-read .read-dot { display: block; }
+
+    .env-title-wrap { min-width: 0; }
+
+    .env-kicker {
+      font-size: 0.7rem;
+      color: var(--accent-gold);
+      font-weight: 500;
+      margin-bottom: 3px;
+    }
+
+    .env-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.3;
+    }
+
+    .chevron-pill {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      color: #fbcfe8;
+      flex-shrink: 0;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+    }
+
+    .envelope-card.is-open .chevron-pill {
+      transform: rotate(180deg);
+      background: rgba(236, 72, 153, 0.32);
+    }
+
+    /* Smooth 3D Accordion Fold */
+    .env-fold-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transform: perspective(900px) rotateX(-10deg);
+      transform-origin: top center;
+      transition: grid-template-rows 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.4s ease,
+                  transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-card.is-open .env-fold-wrap {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transform: perspective(900px) rotateX(0deg);
+    }
+
+    .env-fold-inner { overflow: hidden; }
+
+    .letter-sheet {
+      margin: 0 14px 16px;
+      padding: 20px 18px;
+      border-radius: 20px;
+      background: linear-gradient(
+        160deg,
+        rgba(255, 255, 255, 0.12) 0%,
+        rgba(255, 196, 228, 0.06) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .letter-salutation {
+      font-size: 1.55rem;
+      color: var(--accent-pink);
+      line-height: 1.2;
+    }
+
+    .letter-text {
+      font-size: 0.92rem;
+      line-height: 1.75;
+      color: #fdf2f8;
+      white-space: pre-line;
+    }
+
+    .ps-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(15, 8, 34, 0.45);
+      border: 1px dashed rgba(255, 196, 228, 0.36);
+      cursor: pointer;
+    }
+
+    .ps-label {
+      font-size: 0.74rem;
+      color: var(--accent-gold);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ps-secret {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: #fce7f3;
+      line-height: 1.55;
+      filter: blur(6px);
+      user-select: none;
+      transition: filter 0.4s ease;
+    }
+
+    .ps-box.revealed .ps-secret {
+      filter: blur(0);
+      user-select: auto;
+    }
+
+    .letter-sign {
+      text-align: right;
+      font-size: 1.3rem;
+      color: #fbcfe8;
+    }
+
+    .letter-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .react-row { display: flex; align-items: center; gap: 6px; }
+
+    .react-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .react-btn:active { transform: scale(0.84); }
+    .react-btn:hover { background: rgba(236, 72, 153, 0.35); transform: scale(1.1); }
+
+    .fold-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fce7f3;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fold-btn:active { transform: scale(0.94); }
+
+    .bottom-note {
+      padding: 20px 18px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+  </style>
+</head>
+<body>
+  <div class="liquid-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <main class="letters-wrap">
+    <header class="glass-card letters-hero reveal" data-tilt>
+      <div class="hero-envelope-icon">💌</div>
+      <h1 class="romantic-font">Open When...</h1>
+      <p>
+        Koi bhi envelope tap karo kholne ke liye—naya letter khulte hi purana wala apne aap fold ho jayega. ✨
+      </p>
+
+      <div class="progress-panel">
+        <div class="progress-top">
+          <span id="read-progress-text">Opened 0 of 12 letters</span>
+          <span id="read-pct-text">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-bar-fill" id="read-progress-bar"></div>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button class="glass-btn" onclick="openRandomLetter()">
+          <i class="fa-solid fa-shuffle"></i> Open Random
+        </button>
+        <button class="glass-btn-soft" onclick="foldAllLetters()">
+          <i class="fa-solid fa-compress"></i> Fold All
+        </button>
+      </div>
+    </header>
+
+    <div class="filter-strip reveal">
+      <button class="f-pill active" onclick="setLetterFilter('all', this)">All Letters</button>
+      <button class="f-pill" onclick="setLetterFilter('special', this)">Special 💖</button>
+      <button class="f-pill" onclick="setLetterFilter('sweet', this)">Sweet 🌸</button>
+      <button class="f-pill" onclick="setLetterFilter('funny', this)">Funny 🤪</button>
+      <button class="f-pill" onclick="setLetterFilter('comfort', this)">Comfort 🫂</button>
+    </div>
+
+    <section id="envelope-stack" class="envelope-stack reveal"></section>
+
+    <section class="glass-card bottom-note reveal">
+      Har ek letter seedha dil se likha hai—koi heavy words nahi, bas hamari real memories aur Chutkiii–Bakasur ki baatein. Nazar na lage kabhi! 🧿🦚🤍
+    </section>
+  </main>
+
+  <!-- STATIONARY FLOATING BOTTOM DOCK -->
+  <nav class="spatial-dock">
+    <a href="index.html" class="dock-item"><i class="fa-solid fa-house"></i><span>Home</span></a>
+    <a href="memories.html" class="dock-item"><i class="fa-solid fa-images"></i><span>Memories</span></a>
+    <a href="letters.html" class="dock-item"><i class="fa-solid fa-envelope"></i><span>Letters</span></a>
+    <a href="timeline.html" class="dock-item"><i class="fa-solid fa-clock-rotate-left"></i><span>Timeline</span></a>
+    <a href="surprise.html" class="dock-item"><i class="fa-solid fa-jar"></i><span>Fun Jar</span></a>
+  </nav>
+
+  <script src="js/main.js"></script>
+  <script>
+    const lettersData = [
+      {
+        id: "l1",
+        category: "special",
+        icon: "🎂",
+        kicker: "9 December • Best Birthday Ever",
+        title: "Open when you want to know 9 Dec kitna special tha 🎁",
+        salutation: "My Dear Madam G,",
+        body: `Sach bolun toh main abhi bhi explain nahi kar sakta ki tumne 9 December ko mera birthday kitna special bana diya. 🥹✨
+
+Raat ko theek 12 baje tumhare itne bade-bade heartfelt messages aaye—jab tumne likha ki tumhe mujh par pura trust hai, main tumhari life ka sabse bada comfort zone hoon aur tumhara favorite best friend hoon... wahi padh kar mera din ban gaya tha. 🌙🤍
+
+Aur subah school mein chocolates aur woh handmade gift box! 🎁 Uske andar woh 15–20 cute chits jo purane zamane ke letters ki tarah ribbon se bandhe the 🎀, chhota sa pouch jisme mere liye 3 gym keychains the (kyunki tumhe pata hai mujhe gym kitna pasand hai 💪), itne saare Doraemon stickers 🤖, aur woh pyaari si diary meri daily to-do list ke liye 📓... tumne meri har chhoti pasand yaad rakhi!
+
+Aur ghar aane ke baad jab tumhara 3–4 minute ka audio suna jisme tumne khud ki sweet voice mein 3–4 songs gaaye aur end mein Happy Birthday wish kiya 🎙️🎶—honestly, it was the best birthday of my entire life. ❤️`,
+        ps: "Main aaj bhi woh ribbon wale chits padhta hoon aur woh birthday audio replay karta hoon jab bhi smile karna hota hai. Thank you so much, Chutkiii! 🎀🥹",
+        sign: "— Forever grateful, tumhara Bakasur 🤍"
+      },
+      {
+        id: "l2",
+        category: "special",
+        icon: "❤️",
+        kicker: "Our Favorite Words • Heart Moment",
+        title: "Open when you remember 'I love you' & 'I love you too' 💖",
+        salutation: "Hey Radhe,",
+        body: `Kuch din pehle jab maine finally tumse "I love you" bola aur tumne "I love you too" reply kiya—sach mein ek second ke liye mera brain freeze ho gaya tha aur dil itni tez dhadak raha tha! 💓🙈
+
+Woh moment bilkul forced nahi tha, ekdam natural laga... jaise yeh baat hum dono ke dil mein pehle se hi thi—hamari har hug mein, har smile mein, aur har chhoti care mein. 🌸
+
+Thank you mujh par itna bharosa karne ke liye. Main hamesha koshish karunga ki tumhari smile kabhi kam na ho aur main hamesha tumhara wahi safe, easy comfort zone bana rahoon. 🫂🤍`,
+        ps: "Just a cute daily reminder: I love you, Doraemon! Bahut zyada. 💖✨",
+        sign: "— Always yours, Aryan 🤍"
+      },
+      {
+        id: "l3",
+        category: "sweet",
+        icon: "🪔",
+        kicker: "Diwali Night & 9 Nov • Shyam Mandir",
+        title: "Open when you remember Diwali night & Shyam Mandir bracelet 🧿",
+        salutation: "Dear Sakhiii Jiii,",
+        body: `Diwali ki raat ko theek 12 baje tumhara wish aana 🪔✨, aur uske baad tumhari Diwali outfit mein itni saari cute photos aur pyaari videos bhejna—meri Diwali uss raat hi sabse best ho gayi thi! 😍🌸
+
+Aur woh divine bracelet jo tum mere liye Shyam Mandir se le kar aayi thi 🧿🙏... woh mere liye sirf ek bracelet nahi hai, woh tumhari blessing aur care hai.
+
+Tumhe pata hai maine usse tab tak nahi pehna jab tak main khud Diwali ke baad 9 November ko usi SAME Shyam Mandir nahi gaya? 🛕✨ Usi mandir mein jaakar pehna kyunki woh mere liye itna special hai. 🤍`,
+        ps: "Sach bolun toh Diwali outfit mein tum bilkul patakha lag rahi thi, Madam G! 🪔🙈✨",
+        sign: "— Keeping your bracelet safe always, Aloo 🧿"
+      },
+      {
+        id: "l4",
+        category: "sweet",
+        icon: "🫂",
+        kicker: "That Unforgettable Meeting",
+        title: "Open when you miss our walk, 2 hugs & goodbye smiles 👀",
+        salutation: "Hey Chutkiii,",
+        body: `Hamari woh meeting mujhe aaj bhi har ek detail ke saath yaad hai. 🥹
+
+Saath mein ghoomna, baatein karna, tumhara khud apne haath se mujhe chocolate dena 🍫, aur woh dono warm hugs 🫂—un dono hugs mein itna safe aur sukoon wala feel aaya tha ki words mein batana mushkil hai.
+
+Aur sabse best part? Jab humein alag-alag raste jaana pada, aur hum dono mud-mud kar baar-baar ek dusre ko dekh rahe the aur smile kar rahe the. 👀😊 Woh chhote se 2 second ki smiles mere dil mein hamesha ke liye save ho gayi hain. 🤍`,
+        ps: "Jab bhi tum aise mud kar smile karti ho na, Bakasur wahi melt ho jata hai! 🫠🌸",
+        sign: "— Missing that smile, Golu Ram 🤍"
+      },
+      {
+        id: "l5",
+        category: "comfort",
+        icon: "🤍",
+        kicker: "28 October • Real & Honest Talk",
+        title: "Open when you remember our 28 Oct conversation ✨",
+        salutation: "Dear Shreya,",
+        body: `28 October ki hamari woh baat mujhe bahut pasand hai kyunki woh bilkul real aur honest thi. 🤍
+
+Koi jhoote lifetime promises nahi, koi fake hope nahi, aur koi faltu ka pressure nahi. Bas jo aaj hamare paas hai uski value karna, ek dusre ko samajhna, aur future mein jo bhi aaye usse naturally grow hone dena. 🌱✨
+
+Mujhe hum dono ki yehi baat sabse achi lagti hai—hum dikhawa nahi karte. Jo feel hota hai woh sach hota hai, aur jab bhi tum saath hoti ho sab kuch ekdam simple aur peaceful lagta hai. 🕊️`,
+        ps: "No fake promises—bas ek real promise: main hamesha tumhare saath honest rahunga. 🤞🤍",
+        sign: "— Respecting you always, Aryan ✨"
+      },
+      {
+        id: "l6",
+        category: "funny",
+        icon: "🍜",
+        kicker: "Food & Cute Gifts Exchange",
+        title: "Open when you crave KitKat, Maggi & Badam Halwa 🍫",
+        salutation: "Hey Foodie Madam G,",
+        body: `Hamari story mein khane aur chhote gifts ka alag hi level hai! 😂❤️
+
+1. Yaad hai jab maine tumhe pehli baar KitKat di thi? 🍫 Chhoti si baat thi, par mujhe aaj bhi yaad hai.
+2. Phir woh magic water-growing balls 🔮 jo tumne khud maangi thi aur maine tumhe di thi—kitna cute aur random moment tha woh!
+3. Tumne apne haathon se mere liye Badam ka Halwa banaya 🥣—10/10 taste aur 100/10 pyaar!
+4. Aur jab maine tumhare liye Maggi banayi 🍜 aur tumhe itni pasand aayi—tumhara reaction dekh kar mera chef mode on ho gaya tha! 👨‍🍳😂
+
+Sach mein, aise chhote-chhote moments hi best memories bante hain. ✨`,
+        ps: "Deal pakki: Next time phir se mere haath ki Maggi aur tumhari smile! 🍜😄",
+        sign: "— Tumhara MasterChef Aloo 🍜😂"
+      },
+      {
+        id: "l7",
+        category: "funny",
+        icon: "🤪",
+        kicker: "Nickname Zone • Zero Seriousness",
+        title: "Open when you're thodi ziddi or mad at Bakasur 😤😂",
+        salutation: "Dear Angry Chutkiii,",
+        body: `Okay okay, main maanta hoon—pakka maine phir koi silly baat bol di ya tumhe chidha diya! 🙈😂
+
+Abhi tumhe full permission hai mujhe Bakasur, Golu Ram, Mahapagal, ya Aloo (Aryan → Aaru → Aloo 🥔😂) jitni baar bolna hai bol lo! Honestly, tumhari daant sun kar bhi mujhe hasi hi aa jati hai.
+
+Thodi si ziddi ho tum, aur smart bhi ho (waise smart toh main bhi hoon 😂😎), par zyada der gussa mat raha karo yaar. Jab tum chup ho jati ho toh sab ekdam boring lagne lagta hai! 🥺
+
+Batao konsi chocolate laaun gussa shant karne ke liye? 🍫🙏`,
+        ps: "Secret fact: Jab tum serious aur angry banne ki acting karti ho, tab aur zyada cute lagti ho! 🙈💖",
+        sign: "— Tumhara sorry Mahapagal 🙏😂"
+      },
+      {
+        id: "l8",
+        category: "sweet",
+        icon: "🤖",
+        kicker: "Why All These Cute Names?",
+        title: "Open when you wonder why I call you Doraemon & Radhe 🦚",
+        salutation: "Hey My Little Doraemon,",
+        body: `Kabhi socha hai main tumhe itne saare names se kyun bulata hoon—Madam G, Chutki, Sakhi, Radhe, aur Doraemon? 🌸
+
+• **Doraemon** 🤖 kyunki tum bilkul mere real-life Doraemon ho—hamesha bina bole mera mood theek kar deti ho aur cutest surprises le aati ho!
+• **Madam G / Chutki** 🎀 kyunki tum cute, innocent, funny, thodi emotional, aur thodi si ziddi ho.
+• **Sakhi & Radhe** 🦚🤍 kyunki tum sirf ek dost nahi, mere dil ke sabse kareeb ho.
+
+Chahe koi bhi naam bolun, sabka matlab ek hi hai—you are my favorite person. ✨`,
+        ps: "Aur haan, woh Doraemon stickers aur cute diary main bahut sambhal kar rakh raha hoon! 🤖📓",
+        sign: "— Tumhara Bakasur 🤍"
+      },
+      {
+        id: "l9",
+        category: "sweet",
+        icon: "🎙️",
+        kicker: "My Favorite Playlist",
+        title: "Open when you forget how magical your voice is 🎶",
+        salutation: "Hey Singer Madam G,",
+        body: `Pehle tumne apni sweet voice mein "Sami Sami" bheja 🎶, aur phir 9 December ko woh 3–4 minute ka birthday song mashup! 🎂🎙️
+
+Tumhe shayad idea bhi nahi hai main tumhari voice clips kitni baar sunta hoon. Jab bhi mood thoda off ho, ya padhai aur workout ke baad thakan lage, bas tumhari aawaz sun kar sab ekdam light lagne lagta hai. ✨
+
+Kabhi gaana band mat karna, okay? Duniya mein Spotify hoga, mere paas tumhara Voice Vault hai! 🎧❤️`,
+        ps: "Next song request pending hai—jab bhi mood ho ek aur clip bhej dena! 🎙️😄",
+        sign: "— Your #1 Fan, Aaru 🎶"
+      },
+      {
+        id: "l10",
+        category: "comfort",
+        icon: "🫂",
+        kicker: "Comfort • Always Here",
+        title: "Open when you had a long, tiring day 😴🤍",
+        salutation: "Hey Madam G,",
+        body: `Sabse pehle phone ko ek second side rakho, ek lambi deep breath lo, aur apne shoulders relax karo. 🌬️✨
+
+Pata hai kuch din bina wajah heavy aur tiring lagte hain. Tum sabka itna khayal rakhti ho ki khud rest karna bhool jati ho. Har waqt strong banne ki zaroorat nahi hai.
+
+Jaise tumne mujhe apna comfort zone bola tha, main hamesha wahi rahunga—chahe tumhe gussa nikalna ho, rona ho, mujhe aoni problems share krni ho, ya bas chup-chaap baat karni ho. I'm always just one text or call away. 🫂🤍`,
+        ps: "Abhi utho, ek glass paani piyo aur kuch acha khao. Khana skip nahi karna! 💧🍫",
+        sign: "— Always in your corner, Aryan 🫂"
+      },
+      {
+        id: "l11",
+        category: "comfort",
+        icon: "🌙",
+        kicker: "Late Night Calm",
+        title: "Open when you can't sleep & overthinking starts 💭",
+        salutation: "Hey Night Owl Chutkiii,",
+        body: `Phir se overthinking start ho gayi kya? Chalo aaj raat ke liye saare noisy thoughts ko pause button daba dete hain. ⏸️🌙
+
+Jo bhi baat abhi tumhe pareshan kar rahi hai, usse aaj raat 1 baje solve karne ki bilkul zaroorat nahi hai. Kal ek naya, fresh din hoga, aur tum jitna sochti ho usse kahin zyada acha kar rahi ho. ✨
+
+Aankhein band karo, background ka soft music suno, aur aaram se so jao. Sweet dreams, Radhe! 💫`,
+        ps: "Aur agar bilkul neend na aaye aur random baatein karni ho, toh message kar dena! 🌙🤍",
+        sign: "— Sleep well, Bakasur 💫"
+      },
+      {
+        id: "l12",
+        category: "special",
+        icon: "🎉",
+        kicker: "25 January • Coming Soon",
+        title: "Open when 25 January is getting close 🎂",
+        salutation: "My Dear Birthday Girl,",
+        body: `9 December ko tumne standards itne high set kar diye hain ki ab 25 January ko meri baari hai tumhe special feel karane ki! 🎉🎂
+
+Tum duniya ki saari khushiyan, hasi, chocolates, aur pyaar deserve karti ho—sirf apne birthday par nahi, balki saal ke har ek din. 🌸✨
+
+Thank you meri life mein aane ke liye, mujh par trust karne ke liye, aur har normal din ko itna bright banane ke liye. Bhagwan kare tumhara har sapna poora ho, Shreya! Nazar na lage kabhi. 🧿🦚🤍`,
+        ps: "25 Jan ka countdown already on hai... ready rehna, Madam G! 🎂💖🎁",
+        sign: "— Always yours, Aryan 🤍"
+      }
+    ];
+
+    let currentFilter = "all";
+    let openLetterId = null;
+    const readSet = new Set(JSON.parse(localStorage.getItem("chutkiii_read_letters") || "[]"));
+
+    function updateProgressUI() {
+      const total = lettersData.length;
+      const readCount = [...readSet].filter((id) => lettersData.some((l) => l.id === id)).length;
+      const pct = Math.round((readCount / total) * 100);
+      document.getElementById("read-progress-text").textContent = `Opened ${readCount} of ${total} letters`;
+      document.getElementById("read-pct-text").textContent = `${pct}%`;
+      document.getElementById("read-progress-bar").style.width = `${pct}%`;
+    }
+
+    function renderLetters() {
+      const stack = document.getElementById("envelope-stack");
+      stack.innerHTML = "";
+
+      const list = lettersData.filter((l) => currentFilter === "all" || l.category === currentFilter);
+
+      list.forEach((l) => {
+        const isOpen = openLetterId === l.id;
+        const isRead = readSet.has(l.id);
+
+        const card = document.createElement("article");
+        card.className = `glass-card envelope-card ${isOpen ? "is-open" : ""} ${isRead ? "was-read" : ""}`;
+        card.id = `env-${l.id}`;
+
+        card.innerHTML = `
+          <div class="env-flap"></div>
+          <div class="env-header" role="button" tabindex="0" aria-expanded="${isOpen}">
+            <div class="env-left">
+              <div class="wax-badge">
+                <span>${l.icon}</span>
+                <span class="read-dot" title="Opened"></span>
+              </div>
+              <div class="env-title-wrap">
+                <div class="env-kicker">${l.kicker}</div>
+                <h3 class="env-title">${l.title}</h3>
+              </div>
+            </div>
+            <span class="chevron-pill">
+              <i class="fa-solid fa-chevron-down"></i>
+            </span>
+          </div>
+
+          <div class="env-fold-wrap">
+            <div class="env-fold-inner">
+              <div class="letter-sheet">
+                <div class="romantic-font letter-salutation">${l.salutation}</div>
+                <p class="letter-text">${l.body}</p>
+
+                <div class="ps-box" onclick="revealPS(this, event)">
+                  <div class="ps-label">
+                    <i class="fa-solid fa-sparkles"></i>
+                    <span>P.S. (Tap to unblur secret line)</span>
+                  </div>
+                  <p class="ps-secret">${l.ps}</p>
+                </div>
+
+                <div class="romantic-font letter-sign">${l.sign}</div>
+
+                <div class="letter-footer">
+                  <div class="react-row">
+                    <button class="react-btn" onclick="reactLetter('💖', event)" aria-label="Love">💖</button>
+                    <button class="react-btn" onclick="reactLetter('🫂', event)" aria-label="Hug">🫂</button>
+                    <button class="react-btn" onclick="reactLetter('🥺', event)" aria-label="Aww">🥺</button>
+                    <button class="react-btn" onclick="reactLetter('😂', event)" aria-label="Haha">😂</button>
+                  </div>
+                  <button class="fold-btn" onclick="foldSingleLetter('${l.id}', event)">
+                    <i class="fa-solid fa-chevron-up"></i> Fold Letter
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        card.querySelector(".env-header").addEventListener("click", (e) => {
+          toggleAccordion(l.id, e);
+        });
+
+        stack.appendChild(card);
+      });
+    }
+
+    function toggleAccordion(id, e) {
+      const wasSame = openLetterId === id;
+
+      document.querySelectorAll(".envelope-card.is-open").forEach((el) => {
+        el.classList.remove("is-open");
+        const hdr = el.querySelector(".env-header");
+        if (hdr) hdr.setAttribute("aria-expanded", "false");
+      });
+
+      if (wasSame) {
+        openLetterId = null;
+        return;
+      }
+
+      openLetterId = id;
+      const targetEl = document.getElementById(`env-${id}`);
+      if (targetEl) {
+        targetEl.classList.add("is-open", "was-read");
+        const hdr = targetEl.querySelector(".env-header");
+        if (hdr) hdr.setAttribute("aria-expanded", "true");
+
+        if (e && e.clientX) {
+          spawnEmojiBurst(e.clientX, e.clientY, ["💌", "✨", "🤍"], 8);
+        }
+
+        setTimeout(() => {
+          targetEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }, 250);
+      }
+
+      if (!readSet.has(id)) {
+        readSet.add(id);
+        localStorage.setItem("chutkiii_read_letters", JSON.stringify([...readSet]));
+        updateProgressUI();
+      }
+    }
+
+    function foldSingleLetter(id, e) {
+      e.stopPropagation();
+      const targetEl = document.getElementById(`env-${id}`);
+      if (targetEl) {
+        targetEl.classList.remove("is-open");
+        const hdr = targetEl.querySelector(".env-header");
+        if (hdr) hdr.setAttribute("aria-expanded", "false");
+      }
+      if (openLetterId === id) openLetterId = null;
+    }
+
+    function foldAllLetters() {
+      document.querySelectorAll(".envelope-card.is-open").forEach((el) => {
+        el.classList.remove("is-open");
+        const hdr = el.querySelector(".env-header");
+        if (hdr) hdr.setAttribute("aria-expanded", "false");
+      });
+      openLetterId = null;
+      showToast("All letters folded neatly 💌");
+    }
+
+    function openRandomLetter() {
+      const pool = lettersData.filter((l) => currentFilter === "all" || l.category === currentFilter);
+      if (!pool.length) return;
+      const choices = pool.length > 1 ? pool.filter((l) => l.id !== openLetterId) : pool;
+      const pick = choices[Math.floor(Math.random() * choices.length)];
+      toggleAccordion(pick.id);
+      const el = document.getElementById(`env-${pick.id}`);
+      if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "center" }), 180);
+      showToast("Picked a letter for you ✨");
+    }
+
+    function setLetterFilter(cat, btn) {
+      currentFilter = cat;
+      openLetterId = null;
+      document.querySelectorAll(".f-pill").forEach((p) => p.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderLetters();
+    }
+
+    function revealPS(box, e) {
+      e.stopPropagation();
+      if (!box.classList.contains("revealed")) {
+        box.classList.add("revealed");
+        spawnEmojiBurst(e.clientX, e.clientY, ["✨", "🌸"], 8);
+      }
+    }
+
+    function reactLetter(emoji, e) {
+      e.stopPropagation();
+      spawnEmojiBurst(e.clientX, e.clientY, [emoji, "✨", "🤍"], 12);
+      const msgs = {
+        "💖": "Sending love right back! 💖",
+        "🫂": "Biggest warm hug for you! 🫂",
+        "🥺": "Awww, don't get too emotional! 🥺🤍",
+        "😂": "Haha, glad that made you laugh! 😄"
+      };
+      showToast(msgs[emoji] || "Reaction sent!");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      updateProgressUI();
+      renderLetters();
+    });
+  </script>
+</body>
+</html>

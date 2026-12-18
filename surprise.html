@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>✨ Fun Jar & Wheel — Chutkiii</title>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/glass.css" />
+  <style>
+    .fun-wrap {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px 16px 38px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .fun-hero {
+      padding: 26px 20px 22px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .fun-hero h1 {
+      font-size: clamp(2.3rem, 8.5vw, 3.2rem);
+      color: var(--accent-pink);
+      line-height: 1.1;
+    }
+
+    .fun-hero p {
+      font-size: 0.89rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      max-width: 400px;
+    }
+
+    .fun-stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .fun-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.74rem;
+      color: #fce7f3;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 2-Tab Segmented Switcher (Mood Jar | Spin Wheel) */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      padding: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+
+    .mode-btn {
+      padding: 11px 10px;
+      border-radius: 999px;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+
+    .mode-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.82), rgba(139, 92, 246, 0.82));
+      box-shadow: 0 6px 20px rgba(236, 72, 153, 0.36);
+    }
+
+    .mode-panel {
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+      animation: panelFade 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mode-panel.active { display: flex; }
+
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* MOOD JAR */
+    .jar-filter-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .jar-filter-row::-webkit-scrollbar { display: none; }
+
+    .jf-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.25s ease;
+    }
+
+    .jf-pill.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.78), rgba(139, 92, 246, 0.78));
+      border-color: rgba(255, 255, 255, 0.4);
+      box-shadow: 0 6px 16px rgba(236, 72, 153, 0.3);
+    }
+
+    .jar-stage {
+      padding: 28px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      text-align: center;
+    }
+
+    .jar-scene {
+      position: relative;
+      width: 196px;
+      height: 238px;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      transition: transform 0.25s ease;
+    }
+
+    .jar-scene:active { transform: scale(0.95); }
+    .jar-scene.shaking { animation: jarShake 0.62s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+
+    @keyframes jarShake {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      15% { transform: rotate(-10deg) translateY(-6px); }
+      30% { transform: rotate(10deg) translateY(-10px); }
+      45% { transform: rotate(-8deg) translateY(-6px); }
+      60% { transform: rotate(8deg) translateY(-4px); }
+      75% { transform: rotate(-4deg) translateY(-2px); }
+    }
+
+    .jar-glow {
+      position: absolute;
+      bottom: -8px;
+      width: 160px;
+      height: 36px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.55), transparent 72%);
+      filter: blur(12px);
+      pointer-events: none;
+    }
+
+    .jar-lid {
+      position: relative;
+      z-index: 5;
+      width: 112px;
+      height: 24px;
+      border-radius: 10px 10px 6px 6px;
+      background: linear-gradient(135deg, rgba(252, 211, 77, 0.85), rgba(244, 114, 182, 0.8));
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.65), 0 6px 14px rgba(0, 0, 0, 0.35);
+      margin-bottom: -4px;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .jar-scene.pop-lid .jar-lid { transform: translateY(-24px) rotate(-14deg); }
+
+    .jar-neck {
+      position: relative;
+      z-index: 4;
+      width: 102px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.14);
+      border-left: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-right: 1.5px solid rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(14px);
+    }
+
+    .jar-body {
+      position: relative;
+      z-index: 3;
+      width: 174px;
+      height: 186px;
+      border-radius: 36px 36px 44px 44px;
+      background: linear-gradient(
+        155deg,
+        rgba(255, 255, 255, 0.18) 0%,
+        rgba(255, 196, 228, 0.08) 50%,
+        rgba(139, 92, 246, 0.14) 100%
+      );
+      border: 1.5px solid rgba(255, 255, 255, 0.38);
+      box-shadow:
+        inset 10px 0 22px rgba(255, 255, 255, 0.18),
+        inset -8px -10px 24px rgba(236, 72, 153, 0.18),
+        0 20px 44px rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(14px) saturate(180%);
+      -webkit-backdrop-filter: blur(14px) saturate(180%);
+      overflow: hidden;
+    }
+
+    .jar-body::before {
+      content: "";
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      width: 18px;
+      height: 120px;
+      border-radius: 99px;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.04));
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .jar-label {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 7;
+      padding: 6px 14px;
+      border-radius: 12px;
+      background: rgba(16, 8, 36, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(10px);
+      font-size: 1.15rem;
+      color: #fce7f3;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .mini-chit {
+      position: absolute;
+      width: 34px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+      animation: chitBob 3.8s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes chitBob {
+      0% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+      100% { transform: translateY(-9px) rotate(calc(var(--rot, 0deg) + 8deg)); }
+    }
+
+    .jar-tap-hint { font-size: 0.78rem; color: var(--text-soft); }
+
+    .chit-reveal-card {
+      width: 100%;
+      padding: 22px 18px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 196, 228, 0.08) 100%);
+      border: 1px solid rgba(255, 196, 228, 0.4);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chit-reveal-card.pop { animation: chitPopIn 0.48s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+    @keyframes chitPopIn {
+      0% { opacity: 0; transform: scale(0.84) translateY(18px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .chit-cat-badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--accent-gold);
+      background: rgba(252, 211, 77, 0.14);
+      border: 1px solid rgba(252, 211, 77, 0.3);
+    }
+
+    .chit-text {
+      font-size: 1rem;
+      line-height: 1.62;
+      color: #fff;
+      font-weight: 500;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .add-box {
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .add-box h3 { font-size: 1rem; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 8px; }
+    .add-box p { font-size: 0.8rem; color: var(--text-muted); }
+
+    .glass-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .glass-input::placeholder { color: var(--text-soft); }
+    .glass-input:focus { border-color: var(--accent-pink); background: rgba(255, 255, 255, 0.12); }
+
+    /* SPIN WHEEL */
+    .wheel-card {
+      padding: 26px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      text-align: center;
+    }
+
+    .wheel-top-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .wheel-top-row h2 { font-size: 1.08rem; font-weight: 600; color: #fff; }
+
+    .sound-toggle {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fce7f3;
+      font-size: 0.74rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wheel-stage {
+      position: relative;
+      width: min(82vw, 316px);
+      height: min(82vw, 316px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 6px 0;
+    }
+
+    .wheel-halo {
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #ff7eb6, #a78bfa, #fcd34d, #67e8f9, #ff7eb6);
+      filter: blur(18px);
+      opacity: 0.42;
+      animation: haloRotate 10s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes haloRotate { to { transform: rotate(360deg); } }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      width: 0;
+      height: 0;
+      border-left: 13px solid transparent;
+      border-right: 13px solid transparent;
+      border-top: 26px solid #fcd34d;
+      filter: drop-shadow(0 4px 10px rgba(252, 211, 77, 0.75));
+      transition: transform 0.1s ease;
+    }
+
+    #wheel-canvas {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.24), 0 18px 46px rgba(0, 0, 0, 0.5);
+    }
+
+    .wheel-hub {
+      position: absolute;
+      z-index: 8;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      background: linear-gradient(135deg, #ec4899, #7c3aed);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(236, 72, 153, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wheel-hub:active { transform: scale(0.9); }
+    .wheel-hub:disabled { opacity: 0.7; cursor: not-allowed; }
+
+    .wheel-result {
+      width: 100%;
+      padding: 18px 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 196, 228, 0.34);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wheel-result-title { font-size: 1.2rem; font-weight: 700; color: #fff; }
+    .wheel-result-desc { font-size: 0.84rem; color: var(--text-muted); line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="liquid-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <main class="fun-wrap">
+    <header class="glass-card fun-hero reveal" data-tilt>
+      <h1 class="romantic-font">✨ Fun Jar &amp; Wheel</h1>
+      <p>
+        Shake the jar for a sweet little chit, or spin the wheel to decide what we do next time we meet!
+      </p>
+      <div class="fun-stats">
+        <span class="fun-chip" id="stat-chits"><i class="fa-solid fa-note-sticky" style="color:var(--accent-pink)"></i> 0 Chits Pulled</span>
+        <span class="fun-chip" id="stat-spins"><i class="fa-solid fa-rotate" style="color:var(--accent-gold)"></i> 0 Spins</span>
+      </div>
+    </header>
+
+    <!-- 2-Button Switcher -->
+    <div class="mode-switch reveal">
+      <button class="mode-btn active" onclick="switchMode('jar', this)">🫙 Mood Jar</button>
+      <button class="mode-btn" onclick="switchMode('wheel', this)">🎡 Spin Wheel</button>
+    </div>
+
+    <!-- MODE 1: MOOD JAR -->
+    <section id="panel-jar" class="mode-panel active">
+      <div class="jar-filter-row">
+        <button class="jf-pill active" onclick="setJarCat('all', this)">All Vibes</button>
+        <button class="jf-pill" onclick="setJarCat('sweet', this)">Sweet 💖</button>
+        <button class="jf-pill" onclick="setJarCat('funny', this)">Funny 🤪</button>
+        <button class="jf-pill" onclick="setJarCat('promise', this)">Promises 🤞</button>
+        <button class="jf-pill" onclick="setJarCat('compliment', this)">Compliments ✨</button>
+      </div>
+
+      <div class="glass-card jar-stage">
+        <div class="jar-scene" id="jar-scene" onclick="pullChit(event)" title="Tap to pick a chit">
+          <div class="jar-glow"></div>
+          <div class="jar-lid"></div>
+          <div class="jar-neck"></div>
+          <div class="jar-body" id="jar-body">
+            <div class="jar-label romantic-font">Chutkiii's Jar ✨</div>
+          </div>
+        </div>
+
+        <span class="jar-tap-hint">Tap the jar or press the button below</span>
+
+        <button class="glass-btn" onclick="pullChit(event)" style="width:100%; max-width:280px;">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Shake &amp; Pick a Chit
+        </button>
+
+        <div class="chit-reveal-card" id="chit-card">
+          <span class="chit-cat-badge" id="chit-badge">Ready ✨</span>
+          <p class="chit-text" id="chit-text">
+            Tap the glowing jar above to unfold your first little note, Madam Jiii! 🌸
+          </p>
+          <button class="glass-btn-soft" onclick="copyCurrentChit()">
+            <i class="fa-regular fa-copy"></i> Copy Note
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-card add-box">
+        <h3><i class="fa-solid fa-pen-nib" style="color:var(--accent-pink)"></i> Drop Your Own Chit</h3>
+        <p>Write a cute line, inside joke, or reminder and drop it right into the jar.</p>
+        <form onsubmit="addCustomChit(event)" style="display:flex; flex-direction:column; gap:10px;">
+          <input type="text" id="new-chit-input" class="glass-input" placeholder="Write a small note to drop inside..." maxlength="150" required />
+          <button type="submit" class="glass-btn-soft" style="width:100%;">
+            <i class="fa-solid fa-plus"></i> Drop into Jar ✨
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- MODE 2: SPIN THE WHEEL -->
+    <section id="panel-wheel" class="mode-panel">
+      <div class="glass-card wheel-card">
+        <div class="wheel-top-row">
+          <h2>Next Time We Meet...</h2>
+          <button id="sound-btn" class="sound-toggle" onclick="toggleTickSound()">
+            <i class="fa-solid fa-volume-high"></i> Sound On
+          </button>
+        </div>
+
+        <div class="wheel-stage">
+          <div class="wheel-halo"></div>
+          <div class="wheel-pointer" id="wheel-pointer"></div>
+          <canvas id="wheel-canvas" width="520" height="520"></canvas>
+          <button class="wheel-hub" id="spin-hub" onclick="spinWheel()">SPIN</button>
+        </div>
+
+        <button class="glass-btn" id="spin-main-btn" onclick="spinWheel()" style="width:100%; max-width:280px;">
+          <i class="fa-solid fa-dice"></i> Spin the Wheel 🎡
+        </button>
+
+        <div class="wheel-result">
+          <div class="wheel-result-title" id="wr-title">Tap SPIN to decide! ✨</div>
+          <p class="wheel-result-desc" id="wr-desc">
+            Whatever it lands on becomes our official plan for the next time we meet.
+          </p>
+        </div>
+      </div>
+
+      <div class="glass-card add-box">
+        <h3><i class="fa-solid fa-plus-circle" style="color:var(--accent-gold)"></i> Add Your Own Plan to Wheel</h3>
+        <p>Want something else on the wheel? Add it here and spin again!</p>
+        <form onsubmit="addWheelOption(event)" style="display:flex; gap:8px;">
+          <input type="text" id="new-wheel-input" class="glass-input" placeholder="e.g., Ice cream date 🍦" maxlength="24" required />
+          <button type="submit" class="glass-btn" style="padding:12px 18px; flex-shrink:0;">Add</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- STATIONARY FLOATING BOTTOM DOCK -->
+  <nav class="spatial-dock">
+    <a href="index.html" class="dock-item"><i class="fa-solid fa-house"></i><span>Home</span></a>
+    <a href="memories.html" class="dock-item"><i class="fa-solid fa-images"></i><span>Memories</span></a>
+    <a href="letters.html" class="dock-item"><i class="fa-solid fa-envelope"></i><span>Letters</span></a>
+    <a href="timeline.html" class="dock-item"><i class="fa-solid fa-clock-rotate-left"></i><span>Timeline</span></a>
+    <a href="surprise.html" class="dock-item"><i class="fa-solid fa-jar"></i><span>Fun Jar</span></a>
+  </nav>
+
+  <script src="js/main.js"></script>
+  <script>
+    function switchMode(mode, btn) {
+      document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".mode-panel").forEach((p) => p.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.getElementById(`panel-${mode}`).classList.add("active");
+      if (mode === "wheel") drawWheel();
+    }
+
+    // --- MOOD JAR ---
+    const defaultChits = [
+      { cat: "sweet", label: "Sweet 💖", text: "You literally make normal boring days feel special just by texting me." },
+      { cat: "funny", label: "Funny 🤪", text: "Official reminder: Only you have the license to call me Bakasurrr and Aaalooo." },
+      { cat: "compliment", label: "Compliment ✨", text: "Your voice singing 'Sami Sami' is still my favorite audio clip on my phone." },
+      { cat: "promise", label: "Promise 🤞", text: "Promise: No matter how busy life gets, I will always pick up when you need to talk." },
+      { cat: "sweet", label: "Sweet 💖", text: "Still thinking about how sweet it was that you made Badam ka Halwa with your own hands." },
+      { cat: "funny", label: "Funny 🤪", text: "If being cute since childhood was a crime, Madam Jiii would be in jail forever. 🎀" },
+      { cat: "compliment", label: "Compliment ✨", text: "Your smile when you turn back to look at me can fix any bad mood in 2 seconds." },
+      { cat: "promise", label: "Promise 🤞", text: "Promise: Next time you feel tired or low, unlimited chocolate + warm hug on me. 🍫🫂" },
+      { cat: "sweet", label: "Sweet 💖", text: "Thank you for being my easiest, safest comfort zone. Always and forever. 🤍" },
+      { cat: "funny", label: "Funny 🤪", text: "Warning: Goluraaam / Mahapaaagal misses annoying you right now. Send a hi!" },
+      { cat: "compliment", label: "Compliment ✨", text: "You have the kindest heart—please never let anyone change that about you. 🧿" },
+      { cat: "promise", label: "Promise 🤞", text: "Promise: We will keep adding way more fun photos and silly memories to this site!" },
+      { cat: "sweet", label: "Sweet 💖", text: "Whenever you feel stressed, take a breath and remember someone is always cheering for you." },
+      { cat: "funny", label: "Funny 🤪", text: "Fun fact: You owe me one more song recording in your sweet voice! 🎙️😄" }
+    ];
+
+    let customChits = JSON.parse(localStorage.getItem("chutkiii_custom_chits") || "[]");
+    let chitsPulled = parseInt(localStorage.getItem("chutkiii_chits_pulled") || "0", 10);
+    let jarFilter = "all";
+    let currentChit = null;
+
+    function getAllChits() { return [...defaultChits, ...customChits]; }
+
+    function buildJarVisuals() {
+      const body = document.getElementById("jar-body");
+      body.querySelectorAll(".mini-chit").forEach((c) => c.remove());
+
+      const colors = [
+        "rgba(255, 126, 182, 0.85)",
+        "rgba(167, 139, 250, 0.85)",
+        "rgba(252, 211, 77, 0.85)",
+        "rgba(103, 232, 249, 0.82)",
+        "rgba(251, 113, 133, 0.85)"
+      ];
+
+      const spots = [
+        { left: 22, bottom: 18, rot: -16 }, { left: 68, bottom: 14, rot: 12 },
+        { left: 112, bottom: 20, rot: -10 }, { left: 38, bottom: 44, rot: 18 },
+        { left: 92, bottom: 46, rot: -20 }, { left: 20, bottom: 72, rot: 8 },
+        { left: 74, bottom: 76, rot: -14 }, { left: 118, bottom: 68, rot: 16 },
+        { left: 48, bottom: 102, rot: -8 }, { left: 102, bottom: 100, rot: 12 }
+      ];
+
+      spots.forEach((s, i) => {
+        const el = document.createElement("div");
+        el.className = "mini-chit";
+        el.style.left = `${s.left}px`;
+        el.style.bottom = `${s.bottom}px`;
+        el.style.background = colors[i % colors.length];
+        el.style.setProperty("--rot", `${s.rot}deg`);
+        el.style.animationDelay = `${(i * 0.28).toFixed(2)}s`;
+        body.appendChild(el);
+      });
+    }
+
+    function setJarCat(cat, btn) {
+      jarFilter = cat;
+      document.querySelectorAll(".jf-pill").forEach((p) => p.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function pullChit() {
+      const pool = getAllChits().filter((c) => jarFilter === "all" || c.cat === jarFilter);
+      if (!pool.length) { showToast("No chits in this mood yet!"); return; }
+
+      const jar = document.getElementById("jar-scene");
+      jar.classList.remove("shaking", "pop-lid");
+      void jar.offsetWidth;
+      jar.classList.add("shaking", "pop-lid");
+
+      const rect = jar.getBoundingClientRect();
+      spawnEmojiBurst(rect.left + rect.width / 2, rect.top + 30, ["✨", "💌", "🌸", "💖"], 14);
+
+      setTimeout(() => {
+        const candidates = pool.length > 1 && currentChit
+          ? pool.filter((c) => c.text !== currentChit.text)
+          : pool;
+        currentChit = candidates[Math.floor(Math.random() * candidates.length)];
+
+        const card = document.getElementById("chit-card");
+        document.getElementById("chit-badge").textContent = currentChit.label;
+        document.getElementById("chit-text").textContent = currentChit.text;
+        card.classList.remove("pop");
+        void card.offsetWidth;
+        card.classList.add("pop");
+
+        chitsPulled++;
+        localStorage.setItem("chutkiii_chits_pulled", String(chitsPulled));
+        updateStatsUI();
+      }, 320);
+
+      setTimeout(() => jar.classList.remove("pop-lid"), 760);
+    }
+
+    function copyCurrentChit() {
+      if (!currentChit) { showToast("Pick a chit first!"); return; }
+      navigator.clipboard?.writeText(currentChit.text)
+        .then(() => showToast("Copied note! 📋✨"))
+        .catch(() => showToast("Ready to share! ✨"));
+    }
+
+    function addCustomChit(e) {
+      e.preventDefault();
+      const input = document.getElementById("new-chit-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      customChits.push({ cat: "sweet", label: "Your Note ✨", text });
+      localStorage.setItem("chutkiii_custom_chits", JSON.stringify(customChits));
+      input.value = "";
+      showToast("Dropped your note into the jar! 🫙✨");
+      spawnEmojiBurst(window.innerWidth / 2, window.innerHeight / 2, ["💌", "✨"], 10);
+    }
+
+    // --- SPIN WHEEL ---
+    const defaultWheelItems = [
+      { label: "Eat Chocolate 🍫", desc: "Sweet treat time—no sharing rules, Madam Jiii gets the bigger piece!" },
+      { label: "Silly Photos 📸", desc: "At least 5 funny selfies to add straight into our Memories gallery." },
+      { label: "Warm Tight Hug 🫂", desc: "Zero rush, just a calm, comforting hug like our favorite memory." },
+      { label: "Sing Songs 🎶", desc: "Play our favorite tracks—and maybe a live version of Sami Sami!" },
+      { label: "Long Walk 🚶‍♀️", desc: "Just walking, talking about random things, and laughing non-stop." },
+      { label: "Tasty Food 🥣", desc: "Go grab something delicious—bonus points if it's sweet!" },
+      { label: "No-Phone Chat 💬", desc: "Phones away, full gossip, teasing, and inside jokes only." },
+      { label: "Your Choice 👑", desc: "Jackpot! Madam Jiii gets 100% veto power to pick anything she wants." }
+    ];
+
+    let wheelItems = JSON.parse(localStorage.getItem("chutkiii_wheel_items") || "null") || [...defaultWheelItems];
+    let totalSpins = parseInt(localStorage.getItem("chutkiii_total_spins") || "0", 10);
+    let currentAngle = 0;
+    let isSpinning = false;
+    let tickSoundOn = true;
+    let audioCtx = null;
+
+    const wedgeColors = [
+      "rgba(236, 72, 153, 0.85)", "rgba(139, 92, 246, 0.85)",
+      "rgba(244, 63, 94, 0.84)",  "rgba(99, 102, 241, 0.85)",
+      "rgba(217, 70, 239, 0.84)", "rgba(124, 58, 237, 0.86)",
+      "rgba(245, 158, 11, 0.82)", "rgba(236, 72, 153, 0.78)"
+    ];
+
+    function playTick() {
+      if (!tickSoundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(680, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.045);
+      } catch (e) {}
+    }
+
+    function toggleTickSound() {
+      tickSoundOn = !tickSoundOn;
+      document.getElementById("sound-btn").innerHTML = tickSoundOn
+        ? `<i class="fa-solid fa-volume-high"></i> Sound On`
+        : `<i class="fa-solid fa-volume-xmark"></i> Muted`;
+    }
+
+    function drawWheel() {
+      const canvas = document.getElementById("wheel-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const size = canvas.width;
+      const cx = size / 2;
+      const cy = size / 2;
+      const r = size / 2 - 10;
+      const n = wheelItems.length;
+      const arc = (Math.PI * 2) / n;
+
+      ctx.clearRect(0, 0, size, size);
+
+      for (let i = 0; i < n; i++) {
+        const start = currentAngle + i * arc;
+        const end = start + arc;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = wedgeColors[i % wedgeColors.length];
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + arc / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "600 18px Inter, sans-serif";
+        ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+        ctx.shadowBlur = 4;
+        ctx.fillText(wheelItems[i].label, r - 24, 6);
+        ctx.restore();
+      }
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.5)";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    }
+
+    function spinWheel() {
+      if (isSpinning) return;
+      isSpinning = true;
+      document.getElementById("spin-hub").disabled = true;
+      document.getElementById("spin-main-btn").disabled = true;
+
+      const extraSpins = 5 + Math.random() * 4;
+      const targetAngle = currentAngle + extraSpins * Math.PI * 2;
+      const duration = 4200;
+      const startAngle = currentAngle;
+      const startTime = performance.now();
+      let lastSector = -1;
+      const n = wheelItems.length;
+      const arc = (Math.PI * 2) / n;
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        const ease = 1 - Math.pow(1 - t, 4);
+        currentAngle = startAngle + (targetAngle - startAngle) * ease;
+        drawWheel();
+
+        const norm = ((-Math.PI / 2 - currentAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const sector = Math.floor(norm / arc) % n;
+        if (sector !== lastSector) {
+          lastSector = sector;
+          playTick();
+          const ptr = document.getElementById("wheel-pointer");
+          ptr.style.transform = "translateX(-50%) rotate(-12deg)";
+          setTimeout(() => (ptr.style.transform = "translateX(-50%) rotate(0deg)"), 60);
+        }
+
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          document.getElementById("spin-hub").disabled = false;
+          document.getElementById("spin-main-btn").disabled = false;
+
+          const winner = wheelItems[sector];
+          document.getElementById("wr-title").textContent = winner.label;
+          document.getElementById("wr-desc").textContent = winner.desc;
+
+          totalSpins++;
+          localStorage.setItem("chutkiii_total_spins", String(totalSpins));
+          updateStatsUI();
+
+          spawnEmojiBurst(window.innerWidth / 2, window.innerHeight / 2, ["🎉", "✨", "💖", "🌸"], 22);
+          showToast(`It landed on: ${winner.label}! 🎉`);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    function addWheelOption(e) {
+      e.preventDefault();
+      const input = document.getElementById("new-wheel-input");
+      const label = input.value.trim();
+      if (!label) return;
+
+      wheelItems.push({
+        label,
+        desc: "Custom plan added by you—definitely happening soon! ✨"
+      });
+      localStorage.setItem("chutkiii_wheel_items", JSON.stringify(wheelItems));
+      input.value = "";
+      drawWheel();
+      showToast(`Added "${label}" to the wheel! 🎡`);
+    }
+
+    function updateStatsUI() {
+      document.getElementById("stat-chits").innerHTML =
+        `<i class="fa-solid fa-note-sticky" style="color:var(--accent-pink)"></i> ${chitsPulled} Chits Pulled`;
+      document.getElementById("stat-spins").innerHTML =
+        `<i class="fa-solid fa-rotate" style="color:var(--accent-gold)"></i> ${totalSpins} Spins`;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      buildJarVisuals();
+      updateStatsUI();
+      drawWheel();
+    });
+  </script>
+</body>
+</html>
